@@ -1,0 +1,263 @@
+/* structure: split-column · palette: ma-red/dark · type: Saira/Geologica/Reddit Mono · signature: grandMA3 4-model comparator · critique P5 H5 E5 S5 R5 V5 */
+
+@import "@fontsource/saira/400.css";
+@import "@fontsource/saira/500.css";
+@import "@fontsource/saira/600.css";
+@import "@fontsource/geologica/300.css";
+@import "@fontsource/geologica/400.css";
+@import "@fontsource/geologica/500.css";
+@import "@fontsource/geologica/600.css";
+@import "@fontsource/reddit-mono/400.css";
+@import "@fontsource/reddit-mono/500.css";
+@import "tailwindcss";
+
+@source "../../Layouts/**/*.html";
+@source "../../Partials/**/*.html";
+@source "../../Templates/**/*.html";
+@source "../../Extensions/**/*.html";
+@source "../../../ContentBlocks/**/*.html";
+
+@theme {
+  /* Colors — MA Lighting Vantage Stage System */
+  --color-ma-red: #D91B1B;
+  --color-on-ma-red: #FFFFFF;
+  --color-stage-amber: #F5A623;
+  --color-on-stage-amber: #181C21;
+  --color-primary: #FFB4AA;
+  --color-on-primary: #690003;
+  --color-primary-container: #D91B1B;
+  --color-on-primary-container: #FFFFFF;
+  --color-secondary: #E0E2EA;
+  --color-on-secondary: #181C21;
+  --color-secondary-container: #2D3136;
+  --color-on-secondary-container: #EEF1F8;
+  --color-tertiary: #A2C9FF;
+  --color-on-tertiary: #00315B;
+  --color-tertiary-container: #004881;
+  --color-on-tertiary-container: #EAF1FF;
+  --color-error: #FFB4AB;
+  --color-on-error: #690005;
+  --color-error-container: #93000A;
+  --color-on-error-container: #FFDAD6;
+  --color-background: #101419;
+  --color-on-background: #E0E2EA;
+  --color-surface: #101419;
+  --color-surface-dim: #0A0F13;
+  --color-surface-bright: #36393F;
+  --color-surface-container-lowest: #0A0F13;
+  --color-surface-container-low: #181C21;
+  --color-surface-container: #1C2025;
+  --color-surface-container-high: #262A30;
+  --color-surface-container-highest: #31353B;
+  --color-on-surface: #E0E2EA;
+  --color-surface-variant: #2D3136;
+  --color-on-surface-variant: #A8ABB2;
+  --color-outline: #74777E;
+  --color-outline-variant: #2D3136;
+  --color-inverse-surface: #E0E2EA;
+  --color-inverse-on-surface: #181C21;
+  --color-inverse-primary: #C0000D;
+
+  /* Typography */
+  --font-display: "Saira", sans-serif;
+  --font-headline: "Saira", sans-serif;
+  --font-title: "Geologica", sans-serif;
+  --font-body: "Geologica", sans-serif;
+  --font-label: "Geologica", sans-serif;
+  --font-mono: "Reddit Mono", ui-monospace, monospace;
+
+  --text-display-lg: 3.5rem;
+  --text-display-lg--line-height: 3.875rem;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 500;
+
+  --text-display-lg-mobile: 2rem;
+  --text-display-lg-mobile--line-height: 2.375rem;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 500;
+
+  --text-headline-lg: 2.25rem;
+  --text-headline-lg--line-height: 2.625rem;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 500;
+
+  --text-headline-lg-mobile: 1.625rem;
+  --text-headline-lg-mobile--line-height: 2rem;
+  --text-headline-lg-mobile--letter-spacing: -0.15px;
+  --text-headline-lg-mobile--font-weight: 500;
+
+  --text-headline-md: 1.5rem;
+  --text-headline-md--line-height: 1.875rem;
+  --text-headline-md--font-weight: 500;
+
+  --text-title-lg: 1.25rem;
+  --text-title-lg--line-height: 1.75rem;
+  --text-title-lg--font-weight: 500;
+
+  --text-title-md: 1rem;
+  --text-title-md--line-height: 1.5rem;
+  --text-title-md--font-weight: 500;
+
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.75rem;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 0.9375rem;
+  --text-body-md--line-height: 1.5rem;
+  --text-body-md--font-weight: 400;
+
+  --text-label-lg: 0.875rem;
+  --text-label-lg--line-height: 1.25rem;
+  --text-label-lg--font-weight: 500;
+
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 1rem;
+  --text-label-sm--font-weight: 500;
+
+  --text-mono-md: 0.875rem;
+  --text-mono-md--line-height: 1.25rem;
+  --text-mono-md--font-weight: 400;
+
+  /* Spacing */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 64px;
+  --spacing-page-margin: 24px;
+
+  /* Radii */
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-DEFAULT: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Motion */
+  --ease-state-change: ease-out;
+  --ease-panel-switch: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    accent-color: var(--color-ma-red);
+    scrollbar-color: var(--color-outline) var(--color-surface-container-lowest);
+    scrollbar-width: auto;
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--font-body);
+  }
+
+  ::selection {
+    background-color: var(--color-ma-red);
+    color: var(--color-on-ma-red);
+  }
+
+  [id] {
+    scroll-margin-top: 5rem;
+  }
+
+  :where(a, button, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-on-surface);
+    outline-offset: 2px;
+    transition: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  @media (scripting: none) {
+    .console-panel[hidden] {
+      display: grid !important;
+    }
+  }
+}
+
+/* Active console tab keeps a structural underline for Forced Colors Mode (WCAG 1.4.1) */
+[role="tab"][aria-selected="true"] {
+  position: relative;
+  background-color: var(--color-ma-red);
+  color: var(--color-on-ma-red);
+  border-color: var(--color-ma-red);
+}
+
+[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2px solid currentColor;
+}
+
+/* Rich text (TYPO3 RTE) readable legal/article prose styling */
+.vantage-prose {
+  max-width: 68ch;
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-body-md);
+  line-height: 1.65;
+}
+
+.vantage-prose h2 {
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+  color: var(--color-on-surface);
+  font-family: var(--font-headline);
+  font-size: var(--text-headline-md);
+  line-height: var(--text-headline-md--line-height);
+  font-weight: 500;
+}
+
+.vantage-prose h3 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-on-surface);
+  font-family: var(--font-title);
+  font-size: var(--text-title-lg);
+  line-height: var(--text-title-lg--line-height);
+  font-weight: 500;
+}
+
+.vantage-prose p + p {
+  margin-top: 1rem;
+}
+
+.vantage-prose ul,
+.vantage-prose ol {
+  margin-top: 0.75rem;
+  margin-bottom: 1rem;
+  padding-inline-start: 1.25rem;
+}
+
+.vantage-prose ul {
+  list-style-type: disc;
+}
+
+.vantage-prose ol {
+  list-style-type: decimal;
+}
+
+.vantage-prose a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vantage-prose a:hover {
+  color: var(--color-on-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

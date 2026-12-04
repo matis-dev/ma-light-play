@@ -1,0 +1,7 @@
+name: ma-lighting/theme
+label: 'MA Lighting — Vantage Stage System'
+dependencies:
+  - typo3/fluid-styled-content
+  - typo3/seo-sitemap
+  - georgringer/news
+  - malightingtheme/content-blocks-bundle

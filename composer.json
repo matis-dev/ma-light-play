@@ -1,0 +1,49 @@
+{
+  "name": "ma-lighting/website-typo3",
+  "description": "MA Lighting TYPO3 v13.4 LTS project with isolated Vantage Stage System theme site package",
+  "type": "project",
+  "license": "GPL-2.0-or-later",
+  "repositories": [
+    {
+      "type": "path",
+      "url": "packages/*",
+      "options": {
+        "symlink": true
+      }
+    }
+  ],
+  "require": {
+    "php": "^8.2",
+    "typo3/cms-backend": "^13.4",
+    "typo3/cms-belog": "^13.4",
+    "typo3/cms-core": "^13.4",
+    "typo3/cms-extbase": "^13.4",
+    "typo3/cms-filelist": "^13.4",
+    "typo3/cms-fluid": "^13.4",
+    "typo3/cms-fluid-styled-content": "^13.4",
+    "typo3/cms-frontend": "^13.4",
+    "typo3/cms-info": "^13.4",
+    "typo3/cms-install": "^13.4",
+    "typo3/cms-lowlevel": "^13.4",
+    "typo3/cms-rte-ckeditor": "^13.4",
+    "typo3/cms-seo": "^13.4",
+    "typo3/cms-setup": "^13.4",
+    "typo3/cms-tstemplate": "^13.4",
+    "friendsoftypo3/content-blocks": "^1.1",
+    "georgringer/news": "^12.3 || ^13.0",
+    "praetorius/vite-asset-collector": "^1.10 || ^2.0",
+    "ma-lighting/ma-lighting-theme": "^0.1"
+  },
+  "config": {
+    "allow-plugins": {
+      "typo3/class-alias-loader": true,
+      "typo3/cms-composer-installers": true
+    },
+    "sort-packages": true
+  },
+  "extra": {
+    "typo3/cms": {
+      "web-dir": "public"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:if condition="{languageNavigation}">
+    <nav aria-label="{f:translate(key: 'LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:a11y.languageSwitcher')}"
+         class="inline-flex items-center border border-outline-variant rounded-sm overflow-hidden">
+        <f:for each="{languageNavigation}" as="item">
+            <f:variable name="targetHref">{f:if(condition: item.available, then: item.link, else: '{f:if(condition: \'{item.languageId} == 1\', then: \'/de/\', else: \'/\')}')}</f:variable>
+            <a href="{targetHref}"
+               hreflang="{item.hreflang}"
+               lang="{item.hreflang}"
+               {f:if(condition: item.active, then: 'aria-current="page"')}
+               class="inline-flex items-center justify-center min-w-[36px] min-h-[32px] px-2.5 py-1 font-mono text-label-sm transition-colors duration-[120ms] ease-state-change whitespace-nowrap {f:if(condition: item.active, then: 'bg-surface-container-high text-on-surface', else: 'bg-surface-container-lowest text-on-surface-variant hover:text-on-surface')}">
+                {item.navigationTitle}
+            </a>
+        </f:for>
+    </nav>
+</f:if>
+</html>

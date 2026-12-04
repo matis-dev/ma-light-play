@@ -1,0 +1,44 @@
+name: ma-lighting/network-specs
+typeName: malighting_network_specs
+group: default
+prefixFields: true
+prefixType: full
+fields:
+  - identifier: header
+    useExistingField: true
+    label: Section headline
+  - identifier: bodytext
+    useExistingField: true
+    type: Textarea
+    rows: 2
+    label: Section description
+  - identifier: image
+    type: File
+    maxitems: 1
+    allowed: common-image-types
+    label: Hardware rack visual
+  - identifier: spec_rows
+    type: Collection
+    label: Network specification rows
+    labelField: title
+    fields:
+      - identifier: title
+        type: Text
+        label: Product name
+      - identifier: description
+        type: Text
+        label: Capability summary
+      - identifier: telemetry
+        type: Text
+        label: Telemetry / spec value
+      - identifier: accent_tone
+        type: Select
+        renderType: selectSingle
+        default: tertiary
+        items:
+          - label: Telemetry Blue
+            value: tertiary
+          - label: Stage Amber
+            value: amber
+          - label: Default
+            value: default

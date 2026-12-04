@@ -1,0 +1,168 @@
+lib.contentElement {
+    partialRootPaths {
+        20 = EXT:ma_lighting_theme/Resources/Private/Partials/
+    }
+}
+
+lib.contentBlock {
+    partialRootPaths {
+        15 = EXT:ma_lighting_theme/Resources/Private/Partials/
+    }
+    variables {
+        languageIsoCode = TEXT
+        languageIsoCode.data = siteLanguage:locale.languageCode
+    }
+}
+
+tt_content.malighting_downloads_collection {
+    dataProcessing {
+        10 = TYPO3\CMS\Frontend\DataProcessing\FilesProcessor
+        10 {
+            collections.field = file_collections
+            as = downloadFiles
+        }
+    }
+}
+
+plugin.tx_news {
+    view {
+        templateRootPaths {
+            20 = EXT:ma_lighting_theme/Resources/Private/Extensions/News/Templates/
+        }
+        partialRootPaths {
+            20 = EXT:ma_lighting_theme/Resources/Private/Extensions/News/Partials/
+            25 = EXT:ma_lighting_theme/Resources/Private/Partials/
+        }
+    }
+    settings {
+        startingpoint = {$maLighting.pages.newsStoragePid}
+        detailPid = {$maLighting.pages.newsDetailUid}
+        defaultDetailPid = {$maLighting.pages.newsDetailUid}
+        listPid = 6
+        backPid = 6
+        limit = 10
+        orderBy = datetime
+        orderDirection = desc
+    }
+}
+
+lib.dynamicContent = COA
+lib.dynamicContent {
+    5 = LOAD_REGISTER
+    5 {
+        colPos.cObject = TEXT
+        colPos.cObject {
+            field = colPos
+            ifEmpty.cObject = TEXT
+            ifEmpty.cObject {
+                value.current = 1
+                ifEmpty = 0
+            }
+        }
+    }
+    20 = CONTENT
+    20 {
+        table = tt_content
+        select {
+            orderBy = sorting
+            where = {#colPos}=###colPos###
+            markers {
+                colPos.data = register:colPos
+            }
+        }
+    }
+    90 = RESTORE_REGISTER
+}
+
+page = PAGE
+page {
+    typeNum = 0
+
+    meta {
+        viewport = width=device-width, initial-scale=1.0
+        theme-color = #101419
+    }
+
+    10 = FLUIDTEMPLATE
+    10 {
+        templateName = TEXT
+        templateName.stdWrap.cObject = CASE
+        templateName.stdWrap.cObject {
+            key.data = pagelayout
+
+            pagets__startseite = TEXT
+            pagets__startseite.value = Startseite
+
+            pagets__product_detail = TEXT
+            pagets__product_detail.value = ProductDetail
+
+            pagets__downloads = TEXT
+            pagets__downloads.value = Downloads
+
+            pagets__news = TEXT
+            pagets__news.value = News
+
+            pagets__legal = TEXT
+            pagets__legal.value = Legal
+
+            default = TEXT
+            default.value = Startseite
+        }
+
+        templateRootPaths {
+            10 = EXT:ma_lighting_theme/Resources/Private/Templates/Page/
+        }
+        partialRootPaths {
+            10 = EXT:ma_lighting_theme/Resources/Private/Partials/
+        }
+        layoutRootPaths {
+            10 = EXT:ma_lighting_theme/Resources/Private/Layouts/Page/
+        }
+
+        variables {
+            languageIsoCode = TEXT
+            languageIsoCode.data = siteLanguage:locale.languageCode
+        }
+
+        settings {
+            homeUid = {$maLighting.pages.homeUid}
+            company = {$maLighting.contact.company}
+            address = {$maLighting.contact.address}
+            addressDe = {$maLighting.contact.addressDe}
+            phoneDisplay = {$maLighting.contact.phoneDisplay}
+            phoneHref = {$maLighting.contact.phoneHref}
+            email = {$maLighting.contact.email}
+        }
+
+        dataProcessing {
+            10 = TYPO3\CMS\Frontend\DataProcessing\MenuProcessor
+            10 {
+                levels = 1
+                entryLevel = 0
+                expandAll = 0
+                includeSpacer = 0
+                as = mainNavigation
+            }
+
+            20 = TYPO3\CMS\Frontend\DataProcessing\LanguageMenuProcessor
+            20 {
+                languages = auto
+                as = languageNavigation
+            }
+
+            30 = TYPO3\CMS\Frontend\DataProcessing\MenuProcessor
+            30 {
+                special = directory
+                special.value = {$maLighting.pages.legalFolderUid}
+                levels = 1
+                as = legalNavigation
+            }
+        }
+    }
+}
+
+config {
+    contentObjectExceptionHandler = 1
+    headerComment = MA Lighting — Vantage Stage System (TYPO3 v13)
+    spamProtectEmailAddresses = 0
+}

@@ -1,0 +1,62 @@
+name: ma-lighting/console-comparator
+typeName: malighting_console_comparator
+group: default
+prefixFields: true
+prefixType: full
+fields:
+  - identifier: header
+    useExistingField: true
+    label: Section headline
+  - identifier: bodytext
+    useExistingField: true
+    type: Textarea
+    rows: 2
+    label: Section intro
+  - identifier: version_badge
+    type: Text
+    label: OS version telemetry badge
+  - identifier: consoles
+    type: Collection
+    label: Console models
+    labelField: model_name
+    fields:
+      - identifier: tab_label
+        type: Text
+        label: Tab label
+      - identifier: model_name
+        type: Text
+        label: Model title
+      - identifier: description
+        type: Textarea
+        rows: 3
+        label: Model summary
+      - identifier: cta_label
+        type: Text
+        label: Datasheet CTA label
+      - identifier: cta_link
+        type: Link
+        label: Datasheet CTA link
+      - identifier: spec_1_label
+        type: Text
+        label: Spec 1 label
+      - identifier: spec_1_value
+        type: Text
+        label: Spec 1 value
+      - identifier: spec_2_label
+        type: Text
+        label: Spec 2 label
+      - identifier: spec_2_value
+        type: Text
+        label: Spec 2 value
+      - identifier: spec_3_label
+        type: Text
+        label: Spec 3 label
+      - identifier: spec_3_value
+        type: Text
+        label: Spec 3 value
+      - identifier: spec_4_label
+        type: Text
+        label: Spec 4 label
+      - identifier: spec_4_value
+        type: Text
+        label: Spec 4 value

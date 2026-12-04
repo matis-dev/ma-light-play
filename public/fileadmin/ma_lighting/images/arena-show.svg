@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <rect width="960" height="540" fill="#0A0F13"/>
+  <polygon points="160,40 320,460 120,460" fill="#A2C9FF" opacity="0.14"/>
+  <polygon points="480,40 620,460 340,460" fill="#D91B1B" opacity="0.18"/>
+  <polygon points="800,40 840,460 640,460" fill="#F5A623" opacity="0.14"/>
+  <line x1="80" y1="60" x2="880" y2="60" stroke="#2D3136" stroke-width="4"/>
+  <rect x="145" y="48" width="30" height="24" fill="#31353B" stroke="#74777E"/>
+  <rect x="465" y="48" width="30" height="24" fill="#D91B1B"/>
+  <rect x="785" y="48" width="30" height="24" fill="#31353B" stroke="#74777E"/>
+  <rect x="120" y="430" width="720" height="44" fill="#181C21" stroke="#2D3136" stroke-width="2"/>
+  <text x="120" y="508" fill="#A8ABB2" font-family="monospace" font-size="16">Stadium Production · grandMA3 Session Placeholder</text>
+</svg>

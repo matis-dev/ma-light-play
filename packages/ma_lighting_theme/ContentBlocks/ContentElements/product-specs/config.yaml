@@ -1,0 +1,42 @@
+name: ma-lighting/product-specs
+typeName: malighting_product_specs
+group: default
+prefixFields: true
+prefixType: full
+fields:
+  - identifier: header
+    useExistingField: true
+    label: Specification headline
+  - identifier: bodytext
+    useExistingField: true
+    type: Textarea
+    rows: 2
+    label: Technical summary
+  - identifier: model_code
+    type: Text
+    label: Article / model telemetry code
+  - identifier: datasheet_label
+    type: Text
+    label: Datasheet CTA label
+  - identifier: datasheet_link
+    type: Link
+    label: Datasheet CTA link
+  - identifier: image
+    type: File
+    maxitems: 1
+    allowed: common-image-types
+    label: Technical diagram / hardware photo
+  - identifier: specs
+    type: Collection
+    label: Technical specification rows
+    labelField: parameter
+    fields:
+      - identifier: category
+        type: Text
+        label: Group / category
+      - identifier: parameter
+        type: Text
+        label: Parameter name
+      - identifier: value
+        type: Text
+        label: Technical value

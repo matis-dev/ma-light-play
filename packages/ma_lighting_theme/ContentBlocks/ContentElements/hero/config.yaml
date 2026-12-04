@@ -1,0 +1,60 @@
+name: ma-lighting/hero
+typeName: malighting_hero
+group: default
+prefixFields: true
+prefixType: full
+fields:
+  - identifier: header
+    useExistingField: true
+    label: Headline
+  - identifier: bodytext
+    useExistingField: true
+    type: Textarea
+    rows: 3
+    label: Lead copy
+  - identifier: primary_cta_label
+    type: Text
+    label: Primary button label
+  - identifier: primary_cta_link
+    type: Link
+    label: Primary button link
+  - identifier: secondary_cta_label
+    type: Text
+    label: Secondary button label
+  - identifier: secondary_cta_link
+    type: Link
+    label: Secondary button link
+  - identifier: image
+    type: File
+    maxitems: 1
+    allowed: common-image-types
+    label: Console visual
+  - identifier: image_caption_left
+    type: Text
+    label: Visual caption (left)
+  - identifier: image_caption_right
+    type: Text
+    label: Visual telemetry badge (right)
+  - identifier: telemetry_items
+    type: Collection
+    label: Hardware telemetry strip
+    labelField: label
+    maxitems: 3
+    fields:
+      - identifier: value
+        type: Text
+        label: Metric value
+      - identifier: label
+        type: Text
+        label: Metric label
+      - identifier: accent_tone
+        type: Select
+        renderType: selectSingle
+        default: default
+        items:
+          - label: Default
+            value: default
+          - label: Stage Amber
+            value: amber
+          - label: Telemetry Blue
+            value: tertiary

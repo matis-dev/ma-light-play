@@ -1,0 +1,46 @@
+rootPageId: 1
+base: '/'
+websiteTitle: 'MA Lighting'
+dependencies:
+  - ma-lighting/theme
+languages:
+  - title: English
+    enabled: true
+    languageId: 0
+    base: /
+    locale: en-US
+    navigationTitle: EN
+    flag: us
+    hreflang: en
+    websiteTitle: 'MA Lighting — Professional Lighting Control'
+  - title: Deutsch
+    enabled: true
+    languageId: 1
+    base: /de/
+    locale: de-DE
+    navigationTitle: DE
+    flag: de
+    hreflang: de
+    fallbackType: fallback
+    fallbacks: '0'
+    websiteTitle: 'MA Lighting — Lichtsteuerung für professionelle Bühnen'
+errorHandling: []
+routes: []
+routeEnhancers:
+  NewsDetailPlugin:
+    type: Extbase
+    limitToPages:
+      - 12
+    extension: News
+    plugin: Pi1
+    routes:
+      - routePath: '/{news-title}'
+        _controller: 'News::detail'
+        _arguments:
+          news-title: news
+    defaultController: 'News::detail'
+    aspects:
+      news-title:
+        type: PersistedAliasMapper
+        tableName: tx_news_domain_model_news
+        routeFieldName: path_segment

@@ -1,0 +1,3 @@
+MA Network Switch Quick Guide
+Ports: 8x EtherCON + 2x OpticalCON Fiber
+Form factor: 19 inch 1U

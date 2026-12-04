@@ -1,0 +1,58 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+      xmlns:n="http://typo3.org/ns/GeorgRinger/News/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+<f:if condition="{newsItem}">
+    <f:then>
+        <article class="bg-surface py-10 md:py-section">
+            <div class="max-w-4xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-lg">
+                <div>
+                    <f:link.page pageUid="{settings.backPid -> f:or(alternative: settings.listPid)}"
+                                 class="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-on-surface whitespace-nowrap transition-colors duration-[120ms]">
+                        <f:render partial="Page/Icon" arguments="{name: 'arrow_back', class: 'w-4 h-4 shrink-0'}" />
+                        <span><f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:news.backToList" /></span>
+                    </f:link.page>
+                </div>
+
+                <header class="flex flex-col gap-3 pb-6 border-b border-outline-variant">
+                    <div class="flex flex-wrap items-center gap-3 font-mono text-mono-md text-on-surface-variant tabular-nums">
+                        <time datetime="{f:format.date(date: newsItem.datetime, format: 'Y-m-d')}">
+                            <f:format.date format="d.m.Y">{newsItem.datetime}</f:format.date>
+                        </time>
+                        <f:if condition="{newsItem.firstCategory}">
+                            <span aria-hidden="true">·</span>
+                            <span class="text-stage-amber">{newsItem.firstCategory.title}</span>
+                        </f:if>
+                    </div>
+                    <h1 class="font-display text-display-lg-mobile md:text-headline-lg text-on-surface text-balance">
+                        {newsItem.title}
+                    </h1>
+                    <f:if condition="{newsItem.teaser}">
+                        <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+                            {newsItem.teaser}
+                        </p>
+                    </f:if>
+                </header>
+
+                <f:if condition="{newsItem.mediaNonPreviews.0}">
+                    <div class="rounded-md overflow-hidden border border-outline-variant bg-surface-container">
+                        <f:image image="{newsItem.mediaNonPreviews.0}"
+                                 alt="{f:if(condition: newsItem.mediaNonPreviews.0.alternative, then: newsItem.mediaNonPreviews.0.alternative, else: newsItem.title)}"
+                                 class="w-full max-h-[440px] object-cover block" />
+                    </div>
+                </f:if>
+
+                <div class="vantage-prose">
+                    <f:format.html>{newsItem.bodytext}</f:format.html>
+                </div>
+            </div>
+        </article>
+    </f:then>
+    <f:else>
+        <section class="max-w-4xl mx-auto px-gutter-md md:px-gutter-lg py-16">
+            <p data-news-empty class="p-6 rounded-md bg-surface-container-low border border-outline-variant font-body text-body-md text-on-surface-variant">
+                <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:news.empty" />
+            </p>
+        </section>
+    </f:else>
+</f:if>
+</html>

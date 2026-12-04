@@ -1,0 +1,75 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<section id="c{data.uid}" class="border-b border-outline-variant bg-surface-container-lowest">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-10 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+        <div class="lg:col-span-5 flex flex-col gap-gutter-md md:gap-gutter-lg min-w-0 order-2 lg:order-1">
+            <f:if condition="{data.header}">
+                <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+                    {data.header}
+                </h1>
+            </f:if>
+
+            <f:if condition="{data.bodytext}">
+                <p class="font-body text-body-md md:text-body-lg text-on-surface-variant text-pretty max-w-prose">
+                    {data.bodytext}
+                </p>
+            </f:if>
+
+            <f:if condition="{data.primary_cta_label} || {data.secondary_cta_label}">
+                <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-gutter-md pt-2">
+                    <f:if condition="{data.primary_cta_label} && {data.primary_cta_link}">
+                        <f:link.typolink parameter="{data.primary_cta_link}"
+                                         class="inline-flex items-center justify-center px-5 py-2.5 rounded-sm bg-ma-red text-on-ma-red font-label text-label-lg whitespace-nowrap transition-colors duration-[120ms] ease-state-change hover:bg-primary-container/90">
+                            {data.primary_cta_label}
+                        </f:link.typolink>
+                    </f:if>
+
+                    <f:if condition="{data.secondary_cta_label} && {data.secondary_cta_link}">
+                        <f:link.typolink parameter="{data.secondary_cta_link}"
+                                         class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg whitespace-nowrap transition-colors duration-[120ms] ease-state-change hover:bg-surface-bright">
+                            <f:render partial="Page/Icon" arguments="{name: 'download', class: 'w-4 h-4 text-primary shrink-0'}" />
+                            <span>{data.secondary_cta_label}</span>
+                        </f:link.typolink>
+                    </f:if>
+                </div>
+            </f:if>
+
+            <f:if condition="{data.telemetry_items}">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-6 border-t border-outline-variant">
+                    <f:for each="{data.telemetry_items}" as="metric">
+                        <div class="flex flex-col gap-1">
+                            <span class="font-mono text-mono-md tabular-nums {f:if(condition: '{metric.accent_tone} == \'amber\'', then: 'text-stage-amber', else: '{f:if(condition: \'{metric.accent_tone} == \\\'tertiary\\\'\', then: \'text-tertiary\', else: \'text-on-surface\')}')}">
+                                {metric.value}
+                            </span>
+                            <span class="font-label text-label-sm text-on-surface-variant">{metric.label}</span>
+                        </div>
+                    </f:for>
+                </div>
+            </f:if>
+        </div>
+
+        <div class="lg:col-span-7 min-w-0 order-1 lg:order-2">
+            <div class="relative rounded-md overflow-hidden border border-outline-variant bg-surface-container">
+                <f:if condition="{data.image.0}">
+                    <f:then>
+                        <f:image image="{data.image.0}"
+                                 alt="{f:if(condition: data.image.0.alternative, then: data.image.0.alternative, else: data.header)}"
+                                 class="w-full h-56 sm:h-80 lg:h-[460px] object-cover block"
+                                 loading="eager" />
+                    </f:then>
+                    <f:else>
+                        <div class="w-full h-56 sm:h-80 lg:h-[460px] bg-surface-container-low flex items-center justify-center p-8">
+                            <span class="font-mono text-mono-md text-on-surface-variant">grandMA3 Hardware Visual</span>
+                        </div>
+                    </f:else>
+                </f:if>
+                <f:if condition="{data.image_caption_left} || {data.image_caption_right}">
+                    <div class="absolute inset-x-0 bottom-0 p-3 md:p-4 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/85 to-transparent flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-label text-label-sm text-on-surface">{data.image_caption_left}</span>
+                        <span class="font-mono text-mono-md text-tertiary tabular-nums">{data.image_caption_right}</span>
+                    </div>
+                </f:if>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

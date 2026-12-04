@@ -1,0 +1,14 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block access to hidden files/directories
+    RewriteRule (?:^|/)\. - [F]
+
+    # Serve existing files, symlinks, and directories directly
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-l
+
+    # Route everything else through TYPO3 front controller
+    RewriteRule ^.*$ %{ENV:CWD}index.php [QSA,L]
+</IfModule>

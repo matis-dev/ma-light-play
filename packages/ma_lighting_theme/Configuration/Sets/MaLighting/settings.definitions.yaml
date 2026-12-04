@@ -1,0 +1,61 @@
+categories:
+  maLighting:
+    label: 'MA Lighting Theme'
+  maLighting.pages:
+    label: 'Key Page UIDs'
+    parent: maLighting
+  maLighting.contact:
+    label: 'Direct Contact'
+    parent: maLighting
+
+settings:
+  maLighting.pages.homeUid:
+    label: 'Home Page UID'
+    type: int
+    default: 1
+    category: maLighting.pages
+  maLighting.pages.legalFolderUid:
+    label: 'Legal Pages Folder UID'
+    type: int
+    default: 0
+    category: maLighting.pages
+  maLighting.pages.newsStoragePid:
+    label: 'News Storage Folder PID'
+    type: int
+    default: 0
+    category: maLighting.pages
+  maLighting.pages.newsDetailUid:
+    label: 'News Detail Page UID'
+    type: int
+    default: 0
+    category: maLighting.pages
+  maLighting.contact.company:
+    label: 'Company Name'
+    type: string
+    default: 'MA Lighting International GmbH'
+    category: maLighting.contact
+  maLighting.contact.address:
+    label: 'Company Address'
+    type: string
+    default: 'Barkhauser Straße 14, 33106 Paderborn, Germany'
+    category: maLighting.contact
+  maLighting.contact.addressDe:
+    label: 'Company Address (DE)'
+    type: string
+    default: 'Barkhauser Straße 14, 33106 Paderborn, Deutschland'
+    category: maLighting.contact
+  maLighting.contact.phoneDisplay:
+    label: 'Direct Phone (Display)'
+    type: string
+    default: '+49 52 51 68 88 65 10'
+    category: maLighting.contact
+  maLighting.contact.phoneHref:
+    label: 'Direct Phone (tel: URI)'
+    type: string
+    default: '+49525168886510'
+    category: maLighting.contact
+  maLighting.contact.email:
+    label: 'Direct Email'
+    type: string
+    default: 'sales@malighting.com'
+    category: maLighting.contact

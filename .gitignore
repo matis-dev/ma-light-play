@@ -1,0 +1,25 @@
+# Secrets & local runtime
+.env
+.env.local
+
+# Composer & TYPO3 generated artifacts
+/vendor/
+/var/
+/public/_assets/
+/public/typo3/
+/public/typo3temp/
+/public/fileadmin/_processed_/
+/public/index.php
+
+# Node / pnpm / Vite build outputs
+/node_modules/
+/packages/ma_lighting_theme/Resources/Public/Vite/
+
+# Test & coverage reports
+/coverage/
+/playwright-report/
+/test-results/
+
+# OS & editor files
+.DS_Store
+*.swp

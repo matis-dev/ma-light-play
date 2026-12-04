@@ -1,0 +1,21 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+      xmlns:vite="http://typo3.org/ns/Praetorius/ViteAssetCollector/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+<vite:asset entry="EXT:ma_lighting_theme/Resources/Private/Styles/Styles.entry.css" />
+<vite:asset entry="EXT:ma_lighting_theme/Resources/Private/TypeScript/Main.entry.ts" />
+
+<div class="min-h-screen flex flex-col bg-surface text-on-surface font-body antialiased overflow-x-clip">
+    <a href="#main-content"
+       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-sm focus:bg-ma-red focus:text-on-ma-red focus:font-label focus:text-label-lg">
+        <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:a11y.skipToContent" />
+    </a>
+
+    <f:render partial="Page/Header" arguments="{_all}" />
+
+    <main id="main-content" class="flex-1">
+        <f:render section="Main" />
+    </main>
+
+    <f:render partial="Page/Footer" arguments="{_all}" />
+</div>
+</html>

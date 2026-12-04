@@ -1,0 +1,61 @@
+name: ma-lighting/resource-grid
+typeName: malighting_resource_grid
+group: default
+prefixFields: true
+prefixType: full
+fields:
+  - identifier: header
+    useExistingField: true
+    label: Section headline
+  - identifier: bodytext
+    useExistingField: true
+    type: Textarea
+    rows: 2
+    label: Section intro
+  - identifier: image
+    type: File
+    maxitems: 1
+    allowed: common-image-types
+    label: Training studio visual
+  - identifier: cards
+    type: Collection
+    label: Action cards
+    labelField: title
+    maxitems: 4
+    fields:
+      - identifier: title
+        type: Text
+        label: Card title
+      - identifier: subtitle
+        type: Text
+        label: Monospace metadata subtitle
+      - identifier: accent_tone
+        type: Select
+        renderType: selectSingle
+        default: default
+        items:
+          - label: Muted
+            value: default
+          - label: Telemetry Blue
+            value: tertiary
+          - label: Stage Amber
+            value: amber
+      - identifier: cta_label
+        type: Text
+        label: Action label
+      - identifier: cta_link
+        type: Link
+        label: Action link
+      - identifier: icon
+        type: Select
+        renderType: selectSingle
+        default: arrow_forward
+        items:
+          - label: Arrow forward
+            value: arrow_forward
+          - label: Download
+            value: download
+          - label: Manual book
+            value: menu_book
+          - label: Folder open
+            value: folder_open

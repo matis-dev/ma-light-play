@@ -1,0 +1,79 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<section id="c{data.uid}" class="border-b border-outline-variant bg-surface py-10 md:py-12">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-2 max-w-2xl">
+                <f:if condition="{data.header}">
+                    <h2 class="font-headline text-headline-lg-mobile md:text-headline-md text-on-surface text-balance">
+                        {data.header}
+                    </h2>
+                </f:if>
+                <f:if condition="{data.bodytext}">
+                    <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                        {data.bodytext}
+                    </p>
+                </f:if>
+            </div>
+            <f:if condition="{data.release_tag}">
+                <span class="font-mono text-mono-md text-tertiary tabular-nums shrink-0">{data.release_tag}</span>
+            </f:if>
+        </div>
+
+        <f:if condition="{downloadFiles}">
+            <f:then>
+                <div class="overflow-x-auto border border-outline-variant rounded-md bg-surface-container-low">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-outline-variant bg-surface-container">
+                                <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface-variant">
+                                    <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:downloads.colName" />
+                                </th>
+                                <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface-variant">
+                                    <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:downloads.colFormat" />
+                                </th>
+                                <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface-variant text-right">
+                                    <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:downloads.colSize" />
+                                </th>
+                                <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface-variant text-right">
+                                    <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:downloads.colAction" />
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <f:for each="{downloadFiles}" as="file">
+                                <tr class="border-b border-outline-variant last:border-b-0 hover:bg-surface-container-high transition-colors duration-[120ms]">
+                                    <th scope="row" class="px-4 py-4 font-title text-title-md text-on-surface">
+                                        <div>{f:if(condition: file.properties.title, then: file.properties.title, else: file.name)}</div>
+                                        <f:if condition="{file.properties.description}">
+                                            <p class="font-body text-label-sm text-on-surface-variant mt-0.5">{file.properties.description}</p>
+                                        </f:if>
+                                    </th>
+                                    <td class="px-4 py-4 font-mono text-mono-md text-stage-amber uppercase tabular-nums">
+                                        {file.extension}
+                                    </td>
+                                    <td class="px-4 py-4 font-mono text-mono-md text-on-surface-variant text-right tabular-nums whitespace-nowrap">
+                                        {file.size -> f:format.bytes()}
+                                    </td>
+                                    <td class="px-4 py-4 text-right">
+                                        <a href="{file.publicUrl}"
+                                           download="{file.name}"
+                                           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-sm bg-surface-container text-on-surface border border-outline-variant font-label text-label-lg whitespace-nowrap transition-colors duration-[120ms] hover:bg-ma-red hover:text-on-ma-red hover:border-ma-red">
+                                            <f:render partial="Page/Icon" arguments="{name: 'download', class: 'w-4 h-4 shrink-0'}" />
+                                            <span><f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:downloads.downloadFile" /></span>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </f:for>
+                        </tbody>
+                    </table>
+                </div>
+            </f:then>
+            <f:else>
+                <p data-downloads-empty class="p-6 rounded-md bg-surface-container-low border border-outline-variant font-body text-body-md text-on-surface-variant">
+                    <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:downloads.empty" />
+                </p>
+            </f:else>
+        </f:if>
+    </div>
+</section>
+</html>

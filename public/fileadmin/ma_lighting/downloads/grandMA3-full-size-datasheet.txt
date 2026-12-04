@@ -1,0 +1,5 @@
+grandMA3 full-size Technical Datasheet
+Dimensions: 1298 x 663 mm
+Weight: 32.7 kg
+Parameters: 20,480 native / 250,000 max
+Outputs: 6x XLR 5-Pin + 1x In

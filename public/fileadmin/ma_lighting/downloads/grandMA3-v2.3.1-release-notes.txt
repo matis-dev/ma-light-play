@@ -1,0 +1,4 @@
+MA Lighting grandMA3 OS v2.3.1
+- Native GDTF 1.2 & MVR 1.6 support
+- Up to 250,000 DMX parameters
+- Synchronized MA-Net3 session stability improvements

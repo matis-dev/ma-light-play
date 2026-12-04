@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.0">
+  <file source-language="en" datatype="plaintext" original="messages" date="2026-12-04T23:00:00Z">
+    <header/>
+    <body>
+      <trans-unit id="a11y.skipToContent">
+        <source>Skip to main content</source>
+      </trans-unit>
+      <trans-unit id="a11y.mainNavigation">
+        <source>Primary navigation</source>
+      </trans-unit>
+      <trans-unit id="a11y.mobileNavigation">
+        <source>Mobile primary navigation</source>
+      </trans-unit>
+      <trans-unit id="a11y.languageSwitcher">
+        <source>Language selection</source>
+      </trans-unit>
+      <trans-unit id="a11y.openMenu">
+        <source>Open navigation menu</source>
+      </trans-unit>
+      <trans-unit id="a11y.closeMenu">
+        <source>Close navigation menu</source>
+      </trans-unit>
+      <trans-unit id="header.contact">
+        <source>Contact</source>
+      </trans-unit>
+      <trans-unit id="footer.directContact">
+        <source>Direct contact</source>
+      </trans-unit>
+      <trans-unit id="footer.companyLegal">
+        <source>Company &amp; Legal</source>
+      </trans-unit>
+      <trans-unit id="footer.madeInGermany">
+        <source>Made in Germany</source>
+      </trans-unit>
+      <trans-unit id="footer.copyright">
+        <source>Copyright © 2026 MA Lighting International GmbH</source>
+      </trans-unit>
+      <trans-unit id="comparator.tablistLabel">
+        <source>grandMA3 console models</source>
+      </trans-unit>
+      <trans-unit id="comparator.empty">
+        <source>No console models configured yet.</source>
+      </trans-unit>
+      <trans-unit id="downloads.empty">
+        <source>No downloadable files are currently assigned to this collection.</source>
+      </trans-unit>
+      <trans-unit id="downloads.downloadFile">
+        <source>Download</source>
+      </trans-unit>
+      <trans-unit id="downloads.colName">
+        <source>Package / Document</source>
+      </trans-unit>
+      <trans-unit id="downloads.colFormat">
+        <source>Format</source>
+      </trans-unit>
+      <trans-unit id="downloads.colSize">
+        <source>Size</source>
+      </trans-unit>
+      <trans-unit id="downloads.colAction">
+        <source>Action</source>
+      </trans-unit>
+      <trans-unit id="news.allArticles">
+        <source>All articles</source>
+      </trans-unit>
+      <trans-unit id="news.backToList">
+        <source>Back to News &amp; References</source>
+      </trans-unit>
+      <trans-unit id="news.empty">
+        <source>No news articles or production references are published yet.</source>
+      </trans-unit>
+      <trans-unit id="news.readMore">
+        <source>Read report</source>
+      </trans-unit>
+      <trans-unit id="legal.contents">
+        <source>Document information</source>
+      </trans-unit>
+      <trans-unit id="product.specsHeading">
+        <source>Technical specifications</source>
+      </trans-unit>
+      <trans-unit id="product.colCategory">
+        <source>Category</source>
+      </trans-unit>
+      <trans-unit id="product.colSpec">
+        <source>Specification</source>
+      </trans-unit>
+      <trans-unit id="product.colValue">
+        <source>Value</source>
+      </trans-unit>
+      <trans-unit id="product.emptySpecs">
+        <source>Technical specifications will be added shortly.</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

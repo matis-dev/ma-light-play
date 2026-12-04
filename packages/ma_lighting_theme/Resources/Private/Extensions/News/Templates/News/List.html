@@ -1,0 +1,60 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+      xmlns:n="http://typo3.org/ns/GeorgRinger/News/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+<section id="news" class="border-b border-outline-variant bg-surface py-10 md:py-section">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-xl">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-2 max-w-2xl">
+                <f:if condition="{contentObjectData.header}">
+                    <f:then>
+                        <f:if condition="{contentObjectData.pid} == 1">
+                            <f:then>
+                                <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+                                    {contentObjectData.header}
+                                </h2>
+                            </f:then>
+                            <f:else>
+                                <h1 class="font-display text-display-lg-mobile md:text-headline-lg text-on-surface text-balance">
+                                    {contentObjectData.header}
+                                </h1>
+                            </f:else>
+                        </f:if>
+                    </f:then>
+                    <f:else>
+                        <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+                            News &amp; References
+                        </h2>
+                    </f:else>
+                </f:if>
+                <f:if condition="{contentObjectData.subheader}">
+                    <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                        {contentObjectData.subheader}
+                    </p>
+                </f:if>
+            </div>
+            <f:if condition="{settings.listPid} && {contentObjectData.pid} != {settings.listPid}">
+                <f:link.page pageUid="{settings.listPid}"
+                             class="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-on-surface whitespace-nowrap transition-colors duration-[120ms]">
+                    <span><f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:news.allArticles" /></span>
+                    <f:render partial="Page/Icon" arguments="{name: 'arrow_forward', class: 'w-4 h-4 shrink-0'}" />
+                </f:link.page>
+            </f:if>
+        </div>
+
+        <f:if condition="{news}">
+            <f:then>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+                    <f:for each="{news}" as="newsItem" iteration="iterator">
+                        <f:render partial="List/Item" arguments="{newsItem: newsItem, settings: settings, iterator: iterator}" />
+                    </f:for>
+                </div>
+            </f:then>
+            <f:else>
+                <p data-news-empty class="p-6 rounded-md bg-surface-container-low border border-outline-variant font-body text-body-md text-on-surface-variant">
+                    <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:news.empty" />
+                </p>
+            </f:else>
+        </f:if>
+    </div>
+</section>
+</html>

@@ -1,0 +1,71 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<section id="c{data.uid}" class="border-b border-outline-variant bg-surface py-10 md:py-section">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-xl">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md pb-6 border-b border-outline-variant">
+            <div class="flex flex-col gap-2 max-w-2xl">
+                <f:if condition="{data.header}">
+                    <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+                        {data.header}
+                    </h2>
+                </f:if>
+                <f:if condition="{data.bodytext}">
+                    <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                        {data.bodytext}
+                    </p>
+                </f:if>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-md shrink-0">
+                <f:if condition="{data.model_code}">
+                    <span class="font-mono text-mono-md text-tertiary tabular-nums">{data.model_code}</span>
+                </f:if>
+                <f:if condition="{data.datasheet_label} && {data.datasheet_link}">
+                    <f:link.typolink parameter="{data.datasheet_link}"
+                                     class="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg whitespace-nowrap transition-colors duration-[120ms] ease-state-change hover:bg-surface-bright">
+                        <f:render partial="Page/Icon" arguments="{name: 'download', class: 'w-4 h-4 text-primary shrink-0'}" />
+                        <span>{data.datasheet_label}</span>
+                    </f:link.typolink>
+                </f:if>
+            </div>
+        </div>
+
+        <f:if condition="{data.specs}">
+            <f:then>
+                <div class="overflow-x-auto border border-outline-variant rounded-md bg-surface-container-low">
+                    <table class="w-full text-left border-collapse">
+                        <caption class="sr-only">
+                            <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:product.specsHeading" />
+                        </caption>
+                        <thead>
+                            <tr class="border-b border-outline-variant bg-surface-container">
+                                <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface-variant">
+                                    <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:product.colCategory" />
+                                </th>
+                                <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface-variant">
+                                    <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:product.colSpec" />
+                                </th>
+                                <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface-variant text-right">
+                                    <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:product.colValue" />
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <f:for each="{data.specs}" as="spec">
+                                <tr class="border-b border-outline-variant last:border-b-0 hover:bg-surface-container-high transition-colors duration-[120ms]">
+                                    <td class="px-4 py-3.5 font-label text-label-sm text-on-surface-variant">{spec.category}</td>
+                                    <th scope="row" class="px-4 py-3.5 font-title text-title-md text-on-surface">{spec.parameter}</th>
+                                    <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface text-right tabular-nums">{spec.value}</td>
+                                </tr>
+                            </f:for>
+                        </tbody>
+                    </table>
+                </div>
+            </f:then>
+            <f:else>
+                <p class="p-6 rounded-md bg-surface-container-low border border-outline-variant font-body text-body-md text-on-surface-variant">
+                    <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:product.emptySpecs" />
+                </p>
+            </f:else>
+        </f:if>
+    </div>
+</section>
+</html>

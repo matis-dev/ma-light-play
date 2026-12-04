@@ -1,0 +1,22 @@
+name: ma-lighting/downloads-collection
+typeName: malighting_downloads_collection
+group: default
+prefixFields: true
+prefixType: full
+fields:
+  - identifier: header
+    useExistingField: true
+    label: Package group heading
+  - identifier: bodytext
+    useExistingField: true
+    type: Textarea
+    rows: 2
+    label: Release notes / group summary
+  - identifier: release_tag
+    type: Text
+    label: Version telemetry badge
+  - identifier: file_collections
+    useExistingField: true
+    type: Relation
+    allowed: sys_file_collection
+    label: FAL File Collections

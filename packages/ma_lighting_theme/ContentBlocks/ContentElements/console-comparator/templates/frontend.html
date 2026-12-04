@@ -1,0 +1,106 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<section id="grandma3" class="border-b border-outline-variant bg-surface py-10 md:py-section">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-lg md:gap-gutter-xl">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md md:gap-gutter-lg">
+            <div class="flex flex-col gap-2 max-w-2xl">
+                <f:if condition="{data.header}">
+                    <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+                        {data.header}
+                    </h2>
+                </f:if>
+                <f:if condition="{data.bodytext}">
+                    <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                        {data.bodytext}
+                    </p>
+                </f:if>
+            </div>
+            <f:if condition="{data.version_badge}">
+                <span class="font-mono text-mono-md text-on-surface-variant tabular-nums shrink-0">
+                    {data.version_badge}
+                </span>
+            </f:if>
+        </div>
+
+        <f:if condition="{data.consoles}">
+            <f:then>
+                <div data-console-tabs class="flex flex-col gap-gutter-lg">
+                    <div role="tablist"
+                         aria-label="{f:translate(key: 'LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:comparator.tablistLabel')}"
+                         class="flex flex-nowrap overflow-x-auto gap-2 border-b border-outline-variant pb-4">
+                        <f:for each="{data.consoles}" as="console" iteration="iter">
+                            <button type="button"
+                                    role="tab"
+                                    id="c{data.uid}-tab-{iter.index}"
+                                    aria-selected="{f:if(condition: iter.isFirst, then: 'true', else: 'false')}"
+                                    tabindex="{f:if(condition: iter.isFirst, then: '0', else: '-1')}"
+                                    data-console-tab="model-{iter.index}"
+                                    class="shrink-0 min-h-[40px] px-4 py-2 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-lg whitespace-nowrap transition-colors duration-[120ms] ease-state-change hover:bg-surface-container-high hover:text-on-surface">
+                                {console.tab_label}
+                            </button>
+                        </f:for>
+                    </div>
+
+                    <div class="flex flex-col gap-gutter-md">
+                        <f:for each="{data.consoles}" as="console" iteration="iter">
+                            <div role="tabpanel"
+                                 id="c{data.uid}-panel-{iter.index}"
+                                 aria-labelledby="c{data.uid}-tab-{iter.index}"
+                                 data-console-panel="model-{iter.index}"
+                                 {f:if(condition: iter.isFirst, then: 'tabindex="0"', else: 'hidden')}
+                                 class="console-panel grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg p-5 md:p-8 rounded-md bg-surface-container-low border border-outline-variant">
+                                <div class="lg:col-span-5 flex flex-col justify-between gap-gutter-lg min-w-0">
+                                    <div class="flex flex-col gap-3">
+                                        <h3 class="font-headline text-headline-md text-on-surface">{console.model_name}</h3>
+                                        <p class="font-body text-body-md text-on-surface-variant text-pretty">{console.description}</p>
+                                    </div>
+                                    <f:if condition="{console.cta_label} && {console.cta_link}">
+                                        <div>
+                                            <f:link.typolink parameter="{console.cta_link}"
+                                                             class="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-on-surface whitespace-nowrap transition-colors duration-[120ms] ease-state-change">
+                                                <span>{console.cta_label}</span>
+                                                <f:render partial="Page/Icon" arguments="{name: 'arrow_forward', class: 'w-4 h-4 shrink-0'}" />
+                                            </f:link.typolink>
+                                        </div>
+                                    </f:if>
+                                </div>
+
+                                <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+                                    <f:if condition="{console.spec_1_label}">
+                                        <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                                            <span class="font-label text-label-sm text-on-surface-variant">{console.spec_1_label}</span>
+                                            <span class="font-mono text-mono-md text-on-surface tabular-nums">{console.spec_1_value}</span>
+                                        </div>
+                                    </f:if>
+                                    <f:if condition="{console.spec_2_label}">
+                                        <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                                            <span class="font-label text-label-sm text-on-surface-variant">{console.spec_2_label}</span>
+                                            <span class="font-mono text-mono-md text-on-surface tabular-nums">{console.spec_2_value}</span>
+                                        </div>
+                                    </f:if>
+                                    <f:if condition="{console.spec_3_label}">
+                                        <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                                            <span class="font-label text-label-sm text-on-surface-variant">{console.spec_3_label}</span>
+                                            <span class="font-mono text-mono-md text-on-surface tabular-nums">{console.spec_3_value}</span>
+                                        </div>
+                                    </f:if>
+                                    <f:if condition="{console.spec_4_label}">
+                                        <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                                            <span class="font-label text-label-sm text-on-surface-variant">{console.spec_4_label}</span>
+                                            <span class="font-mono text-mono-md text-on-surface tabular-nums">{console.spec_4_value}</span>
+                                        </div>
+                                    </f:if>
+                                </div>
+                            </div>
+                        </f:for>
+                    </div>
+                </div>
+            </f:then>
+            <f:else>
+                <p class="p-6 rounded-md bg-surface-container-low border border-outline-variant font-body text-body-md text-on-surface-variant">
+                    <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:comparator.empty" />
+                </p>
+            </f:else>
+        </f:if>
+    </div>
+</section>
+</html>

@@ -1,0 +1,40 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+      xmlns:n="http://typo3.org/ns/GeorgRinger/News/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+<article class="h-full flex flex-col rounded-md bg-surface-container border border-outline-variant overflow-hidden">
+    <f:if condition="{newsItem.mediaPreviews.0}">
+        <f:image image="{newsItem.mediaPreviews.0}"
+                 alt="{f:if(condition: newsItem.mediaPreviews.0.alternative, then: newsItem.mediaPreviews.0.alternative, else: newsItem.title)}"
+                 class="w-full h-48 object-cover block"
+                 loading="lazy" />
+    </f:if>
+    <div class="p-6 flex flex-col justify-between gap-4 flex-1">
+        <header class="flex flex-col gap-2">
+            <div class="font-mono text-mono-md tabular-nums {f:if(condition: iterator.isFirst, then: 'text-on-surface-variant', else: '{f:if(condition: \'{iterator.cycle} == 2\', then: \'text-stage-amber\', else: \'text-tertiary\')}')}">
+                <time datetime="{f:format.date(date: newsItem.datetime, format: 'Y-m-d')}">
+                    <f:format.date format="d.m.Y">{newsItem.datetime}</f:format.date>
+                </time>
+                <f:if condition="{newsItem.firstCategory}">
+                    <span> · {newsItem.firstCategory.title}</span>
+                </f:if>
+            </div>
+            <h3 class="font-title text-title-lg text-on-surface">
+                <n:link newsItem="{newsItem}" settings="{settings}" class="hover:text-primary transition-colors duration-[120ms]">
+                    {newsItem.title}
+                </n:link>
+            </h3>
+            <f:if condition="{newsItem.teaser}">
+                <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                    {newsItem.teaser}
+                </p>
+            </f:if>
+        </header>
+        <footer class="pt-4 border-t border-outline-variant flex items-center justify-between gap-2">
+            <n:link newsItem="{newsItem}" settings="{settings}" class="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-on-surface whitespace-nowrap transition-colors duration-[120ms]">
+                <span><f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:news.readMore" /></span>
+                <f:render partial="Page/Icon" arguments="{name: 'arrow_forward', class: 'w-4 h-4 shrink-0'}" />
+            </n:link>
+        </footer>
+    </div>
+</article>
+</html>

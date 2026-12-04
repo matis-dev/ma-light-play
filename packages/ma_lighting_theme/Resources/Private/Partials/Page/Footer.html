@@ -1,0 +1,59 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<footer id="kontakt" class="bg-surface-container-lowest border-t border-outline-variant py-12">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg pb-8 border-b border-outline-variant">
+            <div class="md:col-span-4 flex flex-col gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center gap-0.5" aria-hidden="true">
+                        <span class="w-5 h-5 bg-ma-red text-on-ma-red font-headline text-label-sm flex items-center justify-center">M</span>
+                        <span class="w-5 h-5 bg-surface-container-highest text-on-surface font-headline text-label-sm flex items-center justify-center border border-outline-variant">A</span>
+                    </span>
+                    <span class="font-title text-title-md text-on-surface">{settings.company}</span>
+                </div>
+                <p class="font-body text-body-md text-on-surface-variant">
+                    <f:if condition="{languageIsoCode} == 'de'">
+                        <f:then>{settings.addressDe}</f:then>
+                        <f:else>{settings.address}</f:else>
+                    </f:if>
+                </p>
+            </div>
+
+            <div class="md:col-span-4 flex flex-col gap-2">
+                <span class="font-label text-label-lg text-on-surface">
+                    <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:footer.directContact" />
+                </span>
+                <a href="tel:{settings.phoneHref}" class="font-mono text-mono-md text-on-surface-variant hover:text-on-surface tabular-nums w-fit">
+                    {settings.phoneDisplay}
+                </a>
+                <a href="mailto:{settings.email}" class="font-mono text-mono-md text-on-surface-variant hover:text-on-surface w-fit">
+                    {settings.email}
+                </a>
+            </div>
+
+            <div class="md:col-span-4 flex flex-col gap-2">
+                <span class="font-label text-label-lg text-on-surface">
+                    <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:footer.companyLegal" />
+                </span>
+                <div class="flex flex-wrap gap-x-6 gap-y-2">
+                    <f:for each="{legalNavigation}" as="item">
+                        <a href="{item.link}"
+                           {f:if(condition: item.current, then: 'aria-current="page"')}
+                           class="font-label text-label-lg text-on-surface-variant hover:text-on-surface whitespace-nowrap">
+                            {item.title}
+                        </a>
+                    </f:for>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+            <span class="font-label text-label-sm text-on-surface-variant">
+                <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:footer.copyright" />
+            </span>
+            <span class="font-label text-label-sm text-on-surface-variant">
+                <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:footer.madeInGermany" />
+            </span>
+        </div>
+    </div>
+</footer>
+</html>

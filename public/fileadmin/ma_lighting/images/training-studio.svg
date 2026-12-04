@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" fill="none">
+  <rect width="960" height="640" fill="#101419"/>
+  <rect x="64" y="64" width="832" height="512" rx="8" fill="#181C21" stroke="#2D3136" stroke-width="2"/>
+  <!-- 3D Visualizer wall -->
+  <rect x="120" y="104" width="720" height="220" rx="4" fill="#0A0F13" stroke="#2D3136" stroke-width="2"/>
+  <line x1="120" y1="264" x2="840" y2="264" stroke="#2D3136"/>
+  <line x1="280" y1="104" x2="200" y2="324" stroke="#A2C9FF" opacity="0.4"/>
+  <line x1="480" y1="104" x2="480" y2="324" stroke="#D91B1B" opacity="0.6"/>
+  <line x1="680" y1="104" x2="760" y2="324" stroke="#F5A623" opacity="0.4"/>
+  <!-- Training desks -->
+  <rect x="120" y="384" width="330" height="120" rx="4" fill="#1C2025" stroke="#2D3136" stroke-width="2"/>
+  <rect x="510" y="384" width="330" height="120" rx="4" fill="#1C2025" stroke="#2D3136" stroke-width="2"/>
+  <rect x="150" y="410" width="120" height="60" rx="2" fill="#0A0F13" stroke="#74777E"/>
+  <rect x="540" y="410" width="120" height="60" rx="2" fill="#0A0F13" stroke="#74777E"/>
+  <text x="120" y="548" fill="#A8ABB2" font-family="monospace" font-size="16">MA University · 3D Pre-Visualization Studio Placeholder</text>
+</svg>

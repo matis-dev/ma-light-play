@@ -8,6 +8,8 @@ const routes = [
   "/de/grandma3",
   "/downloads",
   "/de/downloads",
+  "/ma-university",
+  "/de/ma-university",
   "/news",
   "/de/news",
   "/imprint",

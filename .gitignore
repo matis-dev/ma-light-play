@@ -9,6 +9,7 @@
 /public/typo3/
 /public/typo3temp/
 /public/fileadmin/_processed_/
+/public/fileadmin/ma_lighting/scraped/
 /public/index.php
 
 # Node / pnpm / Vite build outputs

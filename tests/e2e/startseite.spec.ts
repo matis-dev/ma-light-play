@@ -78,16 +78,29 @@ test.describe("Startseite Stage 1 MVP (EN & DE)", () => {
     await expect(tabs).toHaveCount(4);
     await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
 
+    const expectPanelImageLoaded = async (panelIndex: number) => {
+      const img = page.locator(`[data-console-panel="model-${panelIndex}"] img`);
+      await expect(img).toBeVisible();
+      const loaded = await img.evaluate(
+        (el: HTMLImageElement) => el.complete && el.naturalWidth > 0,
+      );
+      expect(loaded, `Console panel ${panelIndex} image must load locally`).toBe(true);
+    };
+
+    await expectPanelImageLoaded(0);
+
     await tabs.nth(0).focus();
     await page.keyboard.press("ArrowRight");
     await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
     await expect(tabs.nth(1)).toBeFocused();
     await expect(page.locator('[data-console-panel="model-1"]')).toBeVisible();
     await expect(page.locator('[data-console-panel="model-0"]')).toBeHidden();
+    await expectPanelImageLoaded(1);
 
     await page.keyboard.press("End");
     await expect(tabs.nth(3)).toHaveAttribute("aria-selected", "true");
     await expect(page.locator('[data-console-panel="model-3"]')).toContainText("+16.384 Parameter");
+    await expectPanelImageLoaded(3);
 
     await page.keyboard.press("Home");
     await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");

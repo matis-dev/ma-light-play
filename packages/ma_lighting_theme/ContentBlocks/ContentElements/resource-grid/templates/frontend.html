@@ -1,63 +1,137 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
-<section id="downloads" class="border-b border-outline-variant bg-surface-container-lowest py-10 md:py-section">
-    <div id="university" class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-center">
-        <div class="lg:col-span-6 flex flex-col gap-gutter-lg min-w-0">
-            <div class="flex flex-col gap-2">
+<!-- structure: asymmetric-stepped-ladder · palette: Vantage obsidian surfaces + restrained MA Red hairline highlight · type: Saira/Geologica/Reddit Mono -->
+<section id="university" class="border-b border-outline-variant bg-surface-container-lowest py-12 md:py-section">
+    <div id="downloads" class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-5 flex flex-col gap-gutter-lg min-w-0">
+            <div class="flex flex-col gap-4">
                 <f:if condition="{data.header}">
-                    <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
-                        {data.header}
-                    </h2>
+                    <f:if condition="{data.pid} == 1">
+                        <f:then>
+                            <h2 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+                                {data.header}
+                            </h2>
+                        </f:then>
+                        <f:else>
+                            <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+                                {data.header}
+                            </h1>
+                        </f:else>
+                    </f:if>
                 </f:if>
                 <f:if condition="{data.bodytext}">
-                    <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                    <p class="font-body text-body-md md:text-body-lg text-on-surface-variant text-pretty max-w-prose">
                         {data.bodytext}
                     </p>
                 </f:if>
             </div>
 
             <f:if condition="{data.cards}">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-stretch">
+                <ul class="flex flex-col border-t border-outline-variant">
                     <f:for each="{data.cards}" as="card">
-                        <article class="h-full flex flex-col justify-between p-5 rounded-md bg-surface-container border border-outline-variant gap-4">
-                            <header class="flex flex-col gap-1">
-                                <h3 class="font-title text-title-md text-on-surface">{card.title}</h3>
-                                <f:if condition="{card.subtitle}">
-                                    <p class="font-mono text-mono-md tabular-nums {f:if(condition: '{card.accent_tone} == \'tertiary\'', then: 'text-tertiary', else: '{f:if(condition: \'{card.accent_tone} == \\\'amber\\\'\', then: \'text-stage-amber\', else: \'text-on-surface-variant\')}')}">
-                                        {card.subtitle}
-                                    </p>
-                                </f:if>
-                            </header>
-                            <f:if condition="{card.cta_label} && {card.cta_link}">
-                                <footer class="pt-3 border-t border-outline-variant">
+                        <li class="border-b border-outline-variant">
+                            <f:if condition="{card.cta_link}">
+                                <f:then>
                                     <f:link.typolink parameter="{card.cta_link}"
-                                                     class="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-on-surface whitespace-nowrap transition-colors duration-[120ms] ease-state-change">
-                                        <span>{card.cta_label}</span>
-                                        <f:render partial="Page/Icon" arguments="{name: '{f:if(condition: card.icon, then: card.icon, else: \'arrow_forward\')}', class: 'w-4 h-4 shrink-0'}" />
+                                                     class="group py-4 flex items-center justify-between gap-4 min-h-[48px] text-on-surface hover:text-primary transition-colors duration-[120ms] ease-state-change">
+                                        <span class="flex flex-col gap-0.5 min-w-0">
+                                            <span class="font-title text-title-md text-on-surface group-hover:text-primary transition-colors duration-[120ms]">
+                                                {card.title}
+                                            </span>
+                                            <f:if condition="{card.subtitle}">
+                                                <span class="font-mono text-mono-md tabular-nums {f:if(condition: '{card.accent_tone} == \'tertiary\'', then: 'text-tertiary', else: '{f:if(condition: \'{card.accent_tone} == \\\'amber\\\'\', then: \'text-stage-amber\', else: \'text-on-surface-variant\')}')}">
+                                                    {card.subtitle}
+                                                </span>
+                                            </f:if>
+                                        </span>
+                                        <f:render partial="Page/Icon" arguments="{name: '{f:if(condition: card.icon, then: card.icon, else: \'arrow_forward\')}', class: 'w-4 h-4 text-on-surface-variant group-hover:text-primary shrink-0 transition-colors duration-[120ms]'}" />
                                     </f:link.typolink>
-                                </footer>
+                                </f:then>
+                                <f:else>
+                                    <div class="py-4 flex items-center justify-between gap-4">
+                                        <span class="font-title text-title-md text-on-surface">{card.title}</span>
+                                    </div>
+                                </f:else>
                             </f:if>
-                        </article>
+                        </li>
                     </f:for>
-                </div>
+                </ul>
             </f:if>
         </div>
 
-        <div class="lg:col-span-6 min-w-0">
-            <div class="rounded-md overflow-hidden border border-outline-variant bg-surface-container">
-                <f:if condition="{data.image.0}">
-                    <f:then>
-                        <f:image image="{data.image.0}"
-                                 alt="{f:if(condition: data.image.0.alternative, then: data.image.0.alternative, else: data.header)}"
-                                 class="w-full h-56 sm:h-72 lg:h-[380px] object-cover block"
-                                 loading="lazy" />
-                    </f:then>
-                    <f:else>
-                        <div class="w-full h-56 sm:h-72 lg:h-[380px] bg-surface-container-low flex items-center justify-center p-8">
-                            <span class="font-mono text-mono-md text-on-surface-variant">MA University Studio</span>
-                        </div>
-                    </f:else>
-                </f:if>
-            </div>
+        <div class="lg:col-span-7 min-w-0">
+            <f:if condition="{data.levels}">
+                <f:then>
+                    <ol class="flex flex-col gap-3">
+                        <f:for each="{data.levels}" as="level" iteration="iter">
+                            <li class="{f:if(condition: '{iter.index} == 1', then: 'lg:ml-6', else: '{f:if(condition: \'{iter.index} == 2\', then: \'lg:ml-12\', else: \'{f:if(condition: \\\'{iter.index} == 3\\\', then: \\\'lg:ml-18\\\', else: \\\'{f:if(condition: \\\\\\\'{iter.index} >= 4\\\\\\\', then: \\\\\\\'lg:ml-24\\\\\\\', else: \\\\\\\'lg:ml-0\\\\\\\')}\\\')}\')}')}">
+                                <f:if condition="{level.link}">
+                                    <f:then>
+                                        <f:link.typolink parameter="{level.link}"
+                                                         class="group flex items-center justify-between gap-4 px-5 py-4 md:px-6 md:py-5 rounded-md border transition-colors duration-[120ms] ease-state-change {f:if(condition: level.is_capstone, then: 'bg-surface-container-high border-ma-red text-on-surface hover:bg-surface-bright', else: 'bg-surface-container border-outline-variant text-on-surface hover:bg-surface-container-high hover:border-outline')}">
+                                            <span class="flex items-start sm:items-center gap-4 min-w-0">
+                                                <f:if condition="{level.step_code}">
+                                                    <span class="font-mono text-mono-md tabular-nums shrink-0 pt-0.5 sm:pt-0 {f:if(condition: level.is_capstone, then: 'text-primary', else: 'text-tertiary')}">
+                                                        {level.step_code}
+                                                    </span>
+                                                </f:if>
+                                                <span class="flex flex-col gap-1 min-w-0">
+                                                    <span class="font-headline text-title-lg text-on-surface {f:if(condition: level.is_capstone, then: '', else: 'group-hover:text-primary transition-colors duration-[120ms]')}">
+                                                        {level.title}
+                                                    </span>
+                                                    <f:if condition="{level.description}">
+                                                        <span class="font-body text-body-md text-on-surface-variant">
+                                                            {level.description}
+                                                        </span>
+                                                    </f:if>
+                                                </span>
+                                            </span>
+                                            <f:render partial="Page/Icon" arguments="{name: 'arrow_forward', class: 'w-4 h-4 shrink-0 {f:if(condition: level.is_capstone, then: \'text-primary\', else: \'text-on-surface-variant group-hover:text-primary\')} transition-colors duration-[120ms]'}" />
+                                        </f:link.typolink>
+                                    </f:then>
+                                    <f:else>
+                                        <div class="flex items-center justify-between gap-4 px-5 py-4 md:px-6 md:py-5 rounded-md border {f:if(condition: level.is_capstone, then: 'bg-surface-container-high border-ma-red text-on-surface', else: 'bg-surface-container border-outline-variant text-on-surface')}">
+                                            <span class="flex items-start sm:items-center gap-4 min-w-0">
+                                                <f:if condition="{level.step_code}">
+                                                    <span class="font-mono text-mono-md tabular-nums shrink-0 {f:if(condition: level.is_capstone, then: 'text-primary', else: 'text-tertiary')}">
+                                                        {level.step_code}
+                                                    </span>
+                                                </f:if>
+                                                <span class="flex flex-col gap-1 min-w-0">
+                                                    <span class="font-headline text-title-lg text-on-surface">
+                                                        {level.title}
+                                                    </span>
+                                                    <f:if condition="{level.description}">
+                                                        <span class="font-body text-body-md text-on-surface-variant">
+                                                            {level.description}
+                                                        </span>
+                                                    </f:if>
+                                                </span>
+                                            </span>
+                                        </div>
+                                    </f:else>
+                                </f:if>
+                            </li>
+                        </f:for>
+                    </ol>
+                </f:then>
+                <f:else>
+                    <div class="rounded-md overflow-hidden border border-outline-variant bg-gradient-to-b from-surface-container-high to-surface-container-low">
+                        <f:if condition="{data.image.0}">
+                            <f:then>
+                                <f:image image="{data.image.0}"
+                                         alt="{f:if(condition: data.image.0.alternative, then: data.image.0.alternative, else: data.header)}"
+                                         class="w-full h-56 sm:h-72 lg:h-[380px] object-contain p-6 sm:p-8 block"
+                                         loading="lazy" />
+                            </f:then>
+                            <f:else>
+                                <div class="w-full h-56 sm:h-72 lg:h-[380px] bg-surface-container-low flex items-center justify-center p-8">
+                                    <span class="font-mono text-mono-md text-on-surface-variant">MA University Studio</span>
+                                </div>
+                            </f:else>
+                        </f:if>
+                    </div>
+                </f:else>
+            </f:if>
         </div>
     </div>
 </section>

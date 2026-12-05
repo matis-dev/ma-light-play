@@ -146,6 +146,7 @@
   - `Content Blocks templates inherit partials via lib.contentBlock.partialRootPaths (not lib.contentElement.partialRootPaths).`
   - `Never place [hidden] { display: none !important; } inside @layer base — in CSS Cascade Layers, layered !important overrides unlayered rules like @media (scripting: none).`
   - `Stitch HTML prototypes contain temporary lh3.googleusercontent.com URLs and external font CDNs — guarded by tests/unit/templateSecurity.spec.ts.`
+  - `Content Blocks caches compiled YAML TCA/SQL definitions in var/cache/; clear var/cache/ before running SchemaMigrator in scripts/seed-typo3.sh whenever a config.yaml field is added.`
 - **Security-sensitive sinks in this codebase:** `Fluid templates (zero f:format.raw; guarded by tests/unit/templateSecurity.spec.ts), Vite dev CORS (http://localhost:8080 only), local .env gitignored.`
 
 ## Recurring Propagation Sites

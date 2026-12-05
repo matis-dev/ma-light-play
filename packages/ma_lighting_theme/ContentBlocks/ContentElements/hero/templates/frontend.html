@@ -48,12 +48,12 @@
         </div>
 
         <div class="lg:col-span-7 min-w-0 order-1 lg:order-2">
-            <div class="relative rounded-md overflow-hidden border border-outline-variant bg-surface-container">
+            <div class="relative rounded-md overflow-hidden border border-outline-variant bg-gradient-to-b from-surface-container-high to-surface-container-lowest">
                 <f:if condition="{data.image.0}">
                     <f:then>
                         <f:image image="{data.image.0}"
                                  alt="{f:if(condition: data.image.0.alternative, then: data.image.0.alternative, else: data.header)}"
-                                 class="w-full h-56 sm:h-80 lg:h-[460px] object-cover block"
+                                 class="w-full h-64 sm:h-80 lg:h-[460px] object-contain px-4 pt-6 pb-16 sm:px-6 sm:pt-8 sm:pb-16 block"
                                  loading="eager" />
                     </f:then>
                     <f:else>
@@ -63,7 +63,7 @@
                     </f:else>
                 </f:if>
                 <f:if condition="{data.image_caption_left} || {data.image_caption_right}">
-                    <div class="absolute inset-x-0 bottom-0 p-3 md:p-4 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/85 to-transparent flex flex-wrap items-center justify-between gap-2">
+                    <div class="absolute inset-x-0 bottom-0 p-3 md:p-4 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/95 to-transparent flex flex-wrap items-center justify-between gap-2">
                         <span class="font-label text-label-sm text-on-surface">{data.image_caption_left}</span>
                         <span class="font-mono text-mono-md text-tertiary tabular-nums">{data.image_caption_right}</span>
                     </div>

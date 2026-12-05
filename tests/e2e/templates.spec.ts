@@ -44,12 +44,24 @@ test.describe("Stage 2 multi-template routes (EN & DE)", () => {
     await page.goto("/news", { waitUntil: "networkidle" });
     await expect(page.locator("h1")).toContainText("Latest Productions & News");
     await expect(page.locator("#news article")).toHaveCount(3);
+    const listImages = page.locator("#news article img");
+    await expect(listImages).toHaveCount(3);
+    const firstListLoaded = await listImages
+      .first()
+      .evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0);
+    expect(firstListLoaded).toBe(true);
 
     // Click first article to open Detail view
     await page.locator("#news article h3 a").first().click();
     await page.waitForLoadState("networkidle");
     await expect(page.locator("h1")).toBeVisible();
     await expect(page.locator("article a")).toContainText("Back to News & References");
+    const detailImg = page.locator("article img").first();
+    await expect(detailImg).toBeVisible();
+    const detailLoaded = await detailImg.evaluate(
+      (el: HTMLImageElement) => el.complete && el.naturalWidth > 0,
+    );
+    expect(detailLoaded).toBe(true);
 
     // Verify DE News list shows translated DE items AND falls back cleanly to EN for untranslated 3rd item
     await page.goto("/de/news", { waitUntil: "networkidle" });

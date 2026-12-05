@@ -7,8 +7,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "biome check packages/ma_lighting_theme/Resources/Private/TypeScript tests vite.config.ts vitest.config.ts playwright.config.ts",
-    "format": "biome format --write packages/ma_lighting_theme/Resources/Private/TypeScript tests",
+    "demo:scrape": "node scripts/scrape-demo-content.ts",
+    "lint": "biome check packages/ma_lighting_theme/Resources/Private/TypeScript scripts tests vite.config.ts vitest.config.ts playwright.config.ts",
+    "format": "biome format --write packages/ma_lighting_theme/Resources/Private/TypeScript scripts tests",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
     "test:e2e": "playwright test"

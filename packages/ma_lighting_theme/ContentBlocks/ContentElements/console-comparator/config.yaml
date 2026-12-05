@@ -30,6 +30,11 @@ fields:
         type: Textarea
         rows: 3
         label: Model summary
+      - identifier: image
+        type: File
+        maxitems: 1
+        allowed: common-image-types
+        label: Console hardware photo
       - identifier: cta_label
         type: Text
         label: Datasheet CTA label

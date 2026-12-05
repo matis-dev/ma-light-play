@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use GeorgRinger\News\Domain\Model\FileReference as NewsFileReference;
 use TYPO3\CMS\Core\Core\Bootstrap;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Core\Crypto\PasswordHashing\PasswordHashFactory;
@@ -44,11 +45,12 @@ if ($storageExists === 0) {
     ]);
 }
 
-// 3. Copy local SVG placeholders & sample download files into fileadmin/ and index via FAL
+// 3. Copy local SVG placeholders, optional gitignored scraped demo images & sample downloads into fileadmin/
 $placeholderDir = dirname(__DIR__) . '/packages/ma_lighting_theme/Resources/Public/Images/Placeholders';
 $targetImageDir = dirname(__DIR__) . '/public/fileadmin/ma_lighting/images';
+$targetScrapedDir = dirname(__DIR__) . '/public/fileadmin/ma_lighting/scraped';
 $targetDownloadDir = dirname(__DIR__) . '/public/fileadmin/ma_lighting/downloads';
-foreach ([$targetImageDir, $targetDownloadDir] as $dir) {
+foreach ([$targetImageDir, $targetScrapedDir, $targetDownloadDir] as $dir) {
     if (!is_dir($dir)) {
         mkdir($dir, 0775, true);
     }
@@ -67,6 +69,85 @@ foreach (['console-hero.svg', 'network-rack.svg', 'arena-show.svg', 'training-st
         $falImages[$fileName] = $file->getUid();
     }
 }
+
+// Optional gitignored scraped demo manifest & validated images (falls back cleanly to SVG placeholders if absent)
+$demoImportDir = dirname(__DIR__) . '/var/demo-import';
+$demoImagesDir = realpath($demoImportDir . '/images') ?: '';
+$demoManifestPath = $demoImportDir . '/manifest.json';
+$demoManifest = null;
+if (is_file($demoManifestPath)) {
+    $rawManifest = file_get_contents($demoManifestPath);
+    $decoded = is_string($rawManifest) ? json_decode($rawManifest, true) : null;
+    if (is_array($decoded) && ($decoded['version'] ?? null) === 1) {
+        $demoManifest = $decoded;
+    }
+}
+
+$allowedSlots = [
+    'hero',
+    'console-full-size',
+    'console-light',
+    'console-compact-xt',
+    'console-pu-xl',
+    'network-switch',
+    'training-studio',
+    'news-yok',
+    'news-chennai',
+    'news-patent',
+];
+$allowedImageExts = ['jpg', 'jpeg', 'png', 'webp'];
+$allowedImageMimes = ['image/jpeg', 'image/png', 'image/webp'];
+$scrapedFalImages = [];
+
+if (is_array($demoManifest) && isset($demoManifest['images']) && is_array($demoManifest['images']) && $demoImagesDir !== '') {
+    foreach ($allowedSlots as $slot) {
+        $entry = $demoManifest['images'][$slot] ?? null;
+        if (!is_array($entry) || !is_string($entry['file'] ?? null)) {
+            continue;
+        }
+        $baseName = basename($entry['file']);
+        $ext = strtolower(pathinfo($baseName, PATHINFO_EXTENSION));
+        if (!in_array($ext, $allowedImageExts, true)) {
+            continue;
+        }
+        $srcPath = realpath($demoImagesDir . '/' . $baseName);
+        if ($srcPath === false || !str_starts_with($srcPath, $demoImagesDir . DIRECTORY_SEPARATOR) || !is_file($srcPath)) {
+            continue;
+        }
+        $imgInfo = @getimagesize($srcPath);
+        if (!is_array($imgInfo) || !in_array($imgInfo['mime'] ?? '', $allowedImageMimes, true)) {
+            continue;
+        }
+        $safeTargetName = $slot . '.' . $ext;
+        copy($srcPath, $targetScrapedDir . '/' . $safeTargetName);
+        $file = $storage->getFile('/ma_lighting/scraped/' . $safeTargetName);
+        $scrapedFalImages[$slot] = $file->getUid();
+    }
+}
+
+$resolveImageUid = static function (string $slotOrFile, string $fallbackSvg = 'console-hero.svg') use ($scrapedFalImages, $falImages): int {
+    if (isset($scrapedFalImages[$slotOrFile])) {
+        return $scrapedFalImages[$slotOrFile];
+    }
+    if (isset($falImages[$slotOrFile])) {
+        return $falImages[$slotOrFile];
+    }
+    return $falImages[$fallbackSvg] ?? 0;
+};
+
+$demoNewsById = [];
+if (is_array($demoManifest) && isset($demoManifest['news']) && is_array($demoManifest['news'])) {
+    foreach ($demoManifest['news'] as $item) {
+        if (is_array($item) && is_string($item['id'] ?? null)) {
+            $demoNewsById[$item['id']] = $item;
+        }
+    }
+}
+
+$formatLocaleNumbers = static function (string $value, bool $isDe): string {
+    $sep = $isDe ? '.' : ',';
+    return (string)preg_replace('/(?<=\d)\s+(?=\d{3}\b)/', $sep, $value);
+};
 
 $sampleDownloads = [
     'grandMA3-v2.3.1-release-notes.txt' => [
@@ -125,6 +206,7 @@ $resetTables = [
     'malighting_consolecomparator_consoles',
     'malighting_networkspecs_spec_rows',
     'malighting_resourcegrid_cards',
+    'malighting_resourcegrid_levels',
     'malighting_productspecs_specs',
 ];
 foreach ($resetTables as $table) {
@@ -159,7 +241,7 @@ $navPages = [
     [2, 102, 100, 'grandMA3', '/grandma3', 'grandMA3', '/grandma3', 'pagets__product_detail', 'Flagship lighting control architecture up to 250,000 DMX parameters.', 'Flaggschiff-Lichtsteuerung bis 250.000 DMX-Parameter.'],
     [3, 103, 200, 'Network', '/network', 'Netzwerk', '/netzwerk', 'pagets__product_detail', 'Deterministic MA-Net3, sACN, Art-Net, and Dante signal infrastructure.', 'Deterministische MA-Net3-, sACN-, Art-Net- und Dante-Infrastruktur.'],
     [4, 104, 300, 'Downloads', '/downloads', 'Downloads', '/downloads', 'pagets__downloads', 'Current grandMA3 releases, technical datasheets, and touring quick guides.', 'Aktuelle grandMA3 Software-Releases, Datenblätter und Touring-Kurzanleitungen.'],
-    [5, 105, 400, 'MA University', '/ma-university', 'MA University', '/ma-university', 'pagets__legal', 'Certified e-learning and hands-on console training.', 'Zertifiziertes E-Learning und Präsenztrainings.'],
+    [5, 105, 400, 'MA University', '/ma-university', 'MA University', '/ma-university', 'pagets__startseite', 'Certified e-learning and hands-on console training.', 'Zertifiziertes E-Learning und Präsenztrainings.'],
     [6, 106, 500, 'News', '/news', 'News', '/news', 'pagets__news', 'Production references and company news.', 'Produktionsberichte und Unternehmensmeldungen.'],
 ];
 foreach ($navPages as [$uid, $deUid, $sorting, $enTitle, $enSlug, $deTitle, $deSlug, $layout, $enSub, $deSub]) {
@@ -201,13 +283,14 @@ $conn->insert('sys_file_collection', [
 ]);
 
 // Connected-mode FAL reference helper (links DE reference to EN reference via l10n_parent)
-$attachImage = static function (int $foreignUid, int $pid, string $table, string $fieldName, string $fileName, int $langUid, string $alt, int $l10nParent = 0, int $showInPreview = 0) use ($conn, $falImages, $now): int {
-    if (!isset($falImages[$fileName])) {
+$attachImage = static function (int $foreignUid, int $pid, string $table, string $fieldName, string $slotOrFile, int $langUid, string $alt, int $l10nParent = 0, int $showInPreview = 0, string $fallbackSvg = 'console-hero.svg') use ($conn, $resolveImageUid, $now): int {
+    $uidLocal = $resolveImageUid($slotOrFile, $fallbackSvg);
+    if ($uidLocal === 0) {
         return 0;
     }
     $row = [
         'pid' => $pid, 'tstamp' => $now, 'crdate' => $now,
-        'uid_local' => $falImages[$fileName],
+        'uid_local' => $uidLocal,
         'uid_foreign' => $foreignUid,
         'tablenames' => $table,
         'fieldname' => $fieldName,
@@ -239,49 +322,80 @@ $seedNews = static function (array $row) use ($conn, $now): int {
     return (int)$conn->lastInsertId();
 };
 
+$pickNewsField = static function (string $id, string $lang, string $field, string $default) use ($demoNewsById): string {
+    $val = $demoNewsById[$id][$lang][$field] ?? null;
+    return is_string($val) && trim($val) !== '' ? $val : $default;
+};
+$pickNewsDate = static function (string $id, string $lang, string $defaultIso) use ($demoNewsById): int {
+    $val = $demoNewsById[$id][$lang]['date'] ?? null;
+    if (is_string($val) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $val) === 1) {
+        return (int)strtotime($val . ' 10:00:00');
+    }
+    return (int)strtotime($defaultIso . ' 10:00:00');
+};
+
+$yokEnTitle = $pickNewsField('yok', 'en', 'title', 'YOK Studios delivers stadium show with grandMA3');
+$yokDeScrapedTitle = $pickNewsField('yok', 'de', 'title', '');
+// Keep localized German title when malighting.com/de/ publishes an untranslated English headline
+$yokDeTitle = ($yokDeScrapedTitle !== '' && $yokDeScrapedTitle !== $yokEnTitle)
+    ? $yokDeScrapedTitle
+    : 'YOK Studios setzt Stadion-Show mit grandMA3 um';
+
 $n1 = $seedNews([
-    'uid' => 1, 'datetime' => strtotime('2026-11-13 10:00:00'),
-    'title' => 'YOK Studios delivers stadium show with grandMA3', 'path_segment' => 'yok-studios-stadium-show',
-    'teaser' => 'From 3D pre-visualization to live show programming, grandMA3 controls the entire stadium lighting rig.',
-    'bodytext' => '<p>YOK Studios deployed redundant grandMA3 full-size consoles and Processing Unit XL nodes to manage over 140,000 DMX parameters across the stadium roof and floor trusses.</p><p>Using native GDTF 1.2 fixture profiles and MVR scene exchange, the programming team transferred pre-visualization cues straight into the live touring session.</p>',
+    'uid' => 1, 'datetime' => $pickNewsDate('yok', 'en', '2026-11-13'),
+    'title' => $yokEnTitle, 'path_segment' => 'yok-studios-stadium-show',
+    'teaser' => $pickNewsField('yok', 'en', 'teaser', 'From 3D pre-visualization to live show programming, grandMA3 controls the entire stadium lighting rig.'),
+    'bodytext' => $pickNewsField('yok', 'en', 'bodyHtml', '<p>YOK Studios deployed redundant grandMA3 full-size consoles and Processing Unit XL nodes to manage over 140,000 DMX parameters across the stadium roof and floor trusses.</p><p>Using native GDTF 1.2 fixture profiles and MVR scene exchange, the programming team transferred pre-visualization cues straight into the live touring session.</p>'),
     'fal_media' => 1,
 ]);
-$n1Img = $attachImage($n1, 11, 'tx_news_domain_model_news', 'fal_media', 'arena-show.svg', 0, 'YOK Studios stadium show controlled by grandMA3', 0, 1);
+$n1Img = $attachImage($n1, 11, 'tx_news_domain_model_news', 'fal_media', 'news-yok', 0, 'YOK Studios stadium show controlled by grandMA3', 0, NewsFileReference::VIEW_LIST_AND_DETAIL, 'arena-show.svg');
 $conn->insert('sys_category_record_mm', ['uid_local' => 1, 'uid_foreign' => $n1, 'tablenames' => 'tx_news_domain_model_news', 'fieldname' => 'categories', 'sorting' => 1]);
 
 $n1De = $seedNews([
     'uid' => 101, 'sys_language_uid' => 1, 'l10n_parent' => 1, 'l10n_source' => 1,
-    'datetime' => strtotime('2026-11-13 10:00:00'),
-    'title' => 'YOK Studios setzt Stadion-Show mit grandMA3 um', 'path_segment' => 'yok-studios-stadion-show',
-    'teaser' => 'Vom 3D-Vorvisualisierungsmodell bis zur Live-Programmierung steuert grandMA3 das gesamte Arena-Rigg.',
-    'bodytext' => '<p>YOK Studios setzte redundante grandMA3 full-size Konsolen und Processing Unit XL ein, um über 140.000 DMX-Parameter synchron im Stadion zu steuern.</p><p>Dank nativer GDTF-1.2-Profile und MVR-Austausch gingen alle vorprogrammierten Cues nahtlos in die Live-Show über.</p>',
+    'datetime' => $pickNewsDate('yok', 'de', '2026-11-13'),
+    'title' => $yokDeTitle, 'path_segment' => 'yok-studios-stadion-show',
+    'teaser' => $pickNewsField('yok', 'de', 'teaser', 'Vom 3D-Vorvisualisierungsmodell bis zur Live-Programmierung steuert grandMA3 das gesamte Arena-Rigg.'),
+    'bodytext' => $pickNewsField('yok', 'de', 'bodyHtml', '<p>YOK Studios setzte redundante grandMA3 full-size Konsolen und Processing Unit XL ein, um über 140.000 DMX-Parameter synchron im Stadion zu steuern.</p><p>Dank nativer GDTF-1.2-Profile und MVR-Austausch gingen alle vorprogrammierten Cues nahtlos in die Live-Show über.</p>'),
     'fal_media' => 1,
 ]);
-$attachImage($n1De, 11, 'tx_news_domain_model_news', 'fal_media', 'arena-show.svg', 1, 'YOK Studios Stadion-Show mit grandMA3', $n1Img, 1);
+$attachImage($n1De, 11, 'tx_news_domain_model_news', 'fal_media', 'news-yok', 1, 'YOK Studios Stadion-Show mit grandMA3', $n1Img, NewsFileReference::VIEW_LIST_AND_DETAIL, 'arena-show.svg');
+
+$chennaiEnTitle = $pickNewsField('chennai', 'en', 'title', 'New Life Worship Center in Chennai chooses grandMA3');
+$chennaiDeScrapedTitle = $pickNewsField('chennai', 'de', 'title', '');
+$chennaiDeTitle = ($chennaiDeScrapedTitle !== '' && $chennaiDeScrapedTitle !== $chennaiEnTitle)
+    ? $chennaiDeScrapedTitle
+    : 'New Life Worship Center in Chennai wählt grandMA3';
 
 $n2 = $seedNews([
-    'uid' => 2, 'datetime' => strtotime('2026-10-27 10:00:00'),
-    'title' => 'New Life Worship Center in Chennai chooses grandMA3', 'path_segment' => 'new-life-worship-center-chennai',
-    'teaser' => 'Integrated lighting control for broadcast and live productions inside a 25,000-seat multi-purpose venue.',
-    'bodytext' => '<p>The permanent installation combines grandMA3 light consoles with MA Network Switches and 8Port Nodes for deterministic sACN and MA-Net3 distribution.</p>',
+    'uid' => 2, 'datetime' => $pickNewsDate('chennai', 'en', '2026-10-27'),
+    'title' => $chennaiEnTitle, 'path_segment' => 'new-life-worship-center-chennai',
+    'teaser' => $pickNewsField('chennai', 'en', 'teaser', 'Integrated lighting control for broadcast and live productions inside a 25,000-seat multi-purpose venue.'),
+    'bodytext' => $pickNewsField('chennai', 'en', 'bodyHtml', '<p>The permanent installation combines grandMA3 light consoles with MA Network Switches and 8Port Nodes for deterministic sACN and MA-Net3 distribution.</p>'),
+    'fal_media' => 1,
 ]);
+$n2Img = $attachImage($n2, 11, 'tx_news_domain_model_news', 'fal_media', 'news-chennai', 0, 'New Life Worship Center in Chennai lighting rig controlled by grandMA3', 0, NewsFileReference::VIEW_LIST_AND_DETAIL, 'arena-show.svg');
 $conn->insert('sys_category_record_mm', ['uid_local' => 3, 'uid_foreign' => $n2, 'tablenames' => 'tx_news_domain_model_news', 'fieldname' => 'categories', 'sorting' => 1]);
 
-$seedNews([
+$n2De = $seedNews([
     'uid' => 102, 'sys_language_uid' => 1, 'l10n_parent' => 2, 'l10n_source' => 2,
-    'datetime' => strtotime('2026-10-27 10:00:00'),
-    'title' => 'New Life Worship Center in Chennai wählt grandMA3', 'path_segment' => 'new-life-worship-center-chennai',
-    'teaser' => 'Integrierte Lichtsteuerung für Broadcast und Live-Veranstaltungen in einer 25.000-Plätze-Multifunktionshalle.',
-    'bodytext' => '<p>Die Festinstallation kombiniert grandMA3 light Konsolen mit MA Network Switches und 8Port Nodes für ausfallsichere MA-Net3-Verteilung.</p>',
+    'datetime' => $pickNewsDate('chennai', 'de', '2026-10-27'),
+    'title' => $chennaiDeTitle, 'path_segment' => 'new-life-worship-center-chennai',
+    'teaser' => $pickNewsField('chennai', 'de', 'teaser', 'Integrierte Lichtsteuerung für Broadcast und Live-Veranstaltungen in einer 25.000-Plätze-Multifunktionshalle.'),
+    'bodytext' => $pickNewsField('chennai', 'de', 'bodyHtml', '<p>Die Festinstallation kombiniert grandMA3 light Konsolen mit MA Network Switches und 8Port Nodes für ausfallsichere MA-Net3-Verteilung.</p>'),
+    'fal_media' => 1,
 ]);
+$attachImage($n2De, 11, 'tx_news_domain_model_news', 'fal_media', 'news-chennai', 1, 'New Life Worship Center in Chennai mit grandMA3 Lichtsteuerung', $n2Img, NewsFileReference::VIEW_LIST_AND_DETAIL, 'arena-show.svg');
 
 // Story 3 (EN-ONLY -> verifies DE fallback to EN on /de/news!)
 $n3 = $seedNews([
-    'uid' => 3, 'datetime' => strtotime('2026-11-18 10:00:00'),
+    'uid' => 3, 'datetime' => $pickNewsDate('patent', 'en', '2026-11-18'),
     'title' => 'MA Lighting secures design patent victory in China', 'path_segment' => 'ma-lighting-design-patent-china',
-    'teaser' => 'Court confirms industrial design rights against counterfeit hardware, protecting original German engineering.',
-    'bodytext' => '<p>The ruling reinforces MA Lighting International GmbH intellectual property protections for original grandMA3 console hardware designs worldwide.</p>',
+    'teaser' => $pickNewsField('patent', 'en', 'teaser', 'Court confirms industrial design rights against counterfeit hardware, protecting original German engineering.'),
+    'bodytext' => $pickNewsField('patent', 'en', 'bodyHtml', '<p>The ruling reinforces MA Lighting International GmbH intellectual property protections for original grandMA3 console hardware designs worldwide.</p>'),
+    'fal_media' => 1,
 ]);
+$attachImage($n3, 11, 'tx_news_domain_model_news', 'fal_media', 'news-patent', 0, 'MA Lighting grandMA3 original industrial design protection notice', 0, NewsFileReference::VIEW_LIST_AND_DETAIL, 'console-hero.svg');
 $conn->insert('sys_category_record_mm', ['uid_local' => 5, 'uid_foreign' => $n3, 'tablenames' => 'tx_news_domain_model_news', 'fieldname' => 'categories', 'sorting' => 1]);
 
 // Helper returning connected EN+DE UID pairs so fallbackType: fallback resolves DE translations cleanly
@@ -306,7 +420,7 @@ $seedStartseite = static function (int $langUid, array $copy, array $enRefs = []
     ]);
     $heroUid = (int)$conn->lastInsertId();
     $refs['hero'] = $heroUid;
-    $refs['heroImg'] = $attachImage($heroUid, 1, 'tt_content', 'malighting_hero_image', 'console-hero.svg', $langUid, $copy['hero']['img_alt'], $enRefs['heroImg'] ?? 0);
+    $refs['heroImg'] = $attachImage($heroUid, 1, 'tt_content', 'malighting_hero_image', 'hero', $langUid, $copy['hero']['img_alt'], $enRefs['heroImg'] ?? 0, 0, 'console-hero.svg');
     $refs['telemetry'] = [];
     foreach ($copy['hero']['telemetry'] as $i => [$val, $lbl, $tone]) {
         $enChild = $enRefs['telemetry'][$i] ?? 0;
@@ -331,6 +445,7 @@ $seedStartseite = static function (int $langUid, array $copy, array $enRefs = []
     $compUid = (int)$conn->lastInsertId();
     $refs['comp'] = $compUid;
     $refs['consoles'] = [];
+    $refs['consoleImgs'] = [];
     foreach ($copy['comparator']['consoles'] as $i => $c) {
         $enChild = $enRefs['consoles'][$i] ?? 0;
         $conn->insert('malighting_consolecomparator_consoles', [
@@ -338,13 +453,27 @@ $seedStartseite = static function (int $langUid, array $copy, array $enRefs = []
             'sys_language_uid' => $langUid, 'l10n_parent' => $enChild, 'l10n_source' => $enChild,
             'foreign_table_parent_uid' => $compUid,
             'tab_label' => $c['tab'], 'model_name' => $c['name'], 'description' => $c['desc'],
+            'image' => 1,
             'cta_label' => $c['cta'], 'cta_link' => 't3://page?uid=4',
             'spec_1_label' => $c['s1l'], 'spec_1_value' => $c['s1v'],
             'spec_2_label' => $c['s2l'], 'spec_2_value' => $c['s2v'],
             'spec_3_label' => $c['s3l'], 'spec_3_value' => $c['s3v'],
             'spec_4_label' => $c['s4l'], 'spec_4_value' => $c['s4v'],
         ]);
-        $refs['consoles'][$i] = (int)$conn->lastInsertId();
+        $consoleUid = (int)$conn->lastInsertId();
+        $refs['consoles'][$i] = $consoleUid;
+        $refs['consoleImgs'][$i] = $attachImage(
+            $consoleUid,
+            1,
+            'malighting_consolecomparator_consoles',
+            'image',
+            $c['slot'],
+            $langUid,
+            $c['img_alt'],
+            $enRefs['consoleImgs'][$i] ?? 0,
+            0,
+            $c['fallback_svg']
+        );
     }
 
     // 3. Network Specs
@@ -359,7 +488,7 @@ $seedStartseite = static function (int $langUid, array $copy, array $enRefs = []
     ]);
     $netUid = (int)$conn->lastInsertId();
     $refs['net'] = $netUid;
-    $refs['netImg'] = $attachImage($netUid, 1, 'tt_content', 'malighting_networkspecs_image', 'network-rack.svg', $langUid, $copy['network']['img_alt'], $enRefs['netImg'] ?? 0);
+    $refs['netImg'] = $attachImage($netUid, 1, 'tt_content', 'malighting_networkspecs_image', 'network-switch', $langUid, $copy['network']['img_alt'], $enRefs['netImg'] ?? 0, 0, 'network-rack.svg');
     $refs['netRows'] = [];
     foreach ($copy['network']['rows'] as $i => [$title, $desc, $telemetry, $tone]) {
         $enChild = $enRefs['netRows'][$i] ?? 0;
@@ -371,19 +500,20 @@ $seedStartseite = static function (int $langUid, array $copy, array $enRefs = []
         $refs['netRows'][$i] = (int)$conn->lastInsertId();
     }
 
-    // 4. Live ext:news teaser on Startseite
+    // 4. Live ext:news teaser on Startseite (header_layout=100 prevents duplicate FSC wrapper header)
     $enNews = $enRefs['news'] ?? 0;
     $conn->insert('tt_content', [
         'pid' => 1, 'tstamp' => $now, 'crdate' => $now, 'colPos' => 0, 'sorting' => 400,
         'CType' => 'news_newsliststicky', 'sys_language_uid' => $langUid,
         'l18n_parent' => $enNews, 'l10n_source' => $enNews,
         'header' => $copy['news']['header'],
+        'header_layout' => 100,
         'subheader' => $copy['news']['subheader'],
         'pages' => '11',
     ]);
     $refs['news'] = (int)$conn->lastInsertId();
 
-    // 5. Resource Grid
+    // 5. Resource Grid / MA University stepped progression ladder
     $enRes = $enRefs['res'] ?? 0;
     $conn->insert('tt_content', [
         'pid' => 1, 'tstamp' => $now, 'crdate' => $now, 'colPos' => 0, 'sorting' => 500,
@@ -392,10 +522,11 @@ $seedStartseite = static function (int $langUid, array $copy, array $enRefs = []
         'header' => $copy['resources']['header'], 'bodytext' => $copy['resources']['bodytext'],
         'malighting_resourcegrid_image' => 1,
         'malighting_resourcegrid_cards' => count($copy['resources']['cards']),
+        'malighting_resourcegrid_levels' => count($copy['resources']['levels']),
     ]);
     $resUid = (int)$conn->lastInsertId();
     $refs['res'] = $resUid;
-    $refs['resImg'] = $attachImage($resUid, 1, 'tt_content', 'malighting_resourcegrid_image', 'training-studio.svg', $langUid, $copy['resources']['img_alt'], $enRefs['resImg'] ?? 0);
+    $refs['resImg'] = $attachImage($resUid, 1, 'tt_content', 'malighting_resourcegrid_image', 'training-studio', $langUid, $copy['resources']['img_alt'], $enRefs['resImg'] ?? 0, 0, 'training-studio.svg');
     $refs['resCards'] = [];
     foreach ($copy['resources']['cards'] as $i => [$title, $sub, $tone, $cta, $link, $icon]) {
         $enChild = $enRefs['resCards'][$i] ?? 0;
@@ -406,6 +537,18 @@ $seedStartseite = static function (int $langUid, array $copy, array $enRefs = []
             'cta_label' => $cta, 'cta_link' => $link, 'icon' => $icon,
         ]);
         $refs['resCards'][$i] = (int)$conn->lastInsertId();
+    }
+    $refs['resLevels'] = [];
+    foreach ($copy['resources']['levels'] as $i => [$code, $title, $desc, $link, $isCapstone]) {
+        $enChild = $enRefs['resLevels'][$i] ?? 0;
+        $conn->insert('malighting_resourcegrid_levels', [
+            'pid' => 1, 'tstamp' => $now, 'crdate' => $now, 'sorting' => ($i + 1) * 100,
+            'sys_language_uid' => $langUid, 'l10n_parent' => $enChild, 'l10n_source' => $enChild,
+            'foreign_table_parent_uid' => $resUid,
+            'step_code' => $code, 'title' => $title, 'description' => $desc,
+            'link' => $link, 'is_capstone' => $isCapstone,
+        ]);
+        $refs['resLevels'][$i] = (int)$conn->lastInsertId();
     }
 
     return $refs;
@@ -426,10 +569,10 @@ $enStartRefs = $seedStartseite(0, [
         'header' => 'One system, four hardware tiers.',
         'bodytext' => 'Every grandMA3 console runs the same software architecture, identical showfile format, and full multi-user session compatibility.',
         'consoles' => [
-            ['tab' => 'grandMA3 full-size', 'name' => 'grandMA3 full-size', 'desc' => 'The flagship console for stadium tours, broadcast studios, and opera houses. Three integrated 15.6-inch multi-touch monitors and 120 physical playbacks.', 'cta' => 'Download datasheet & CAD', 's1l' => 'DMX Parameters (native / max)', 's1v' => '20,480 / 250,000', 's2l' => 'Motorized Faders & Encoders', 's2v' => '30 Faders · 90 Encoders', 's3l' => 'DMX512 Outputs', 's3v' => '6x XLR 5-Pin + 1x In', 's4l' => 'Dimensions / Weight', 's4v' => '1298 × 663 mm · 32.7 kg'],
-            ['tab' => 'grandMA3 light', 'name' => 'grandMA3 light', 'desc' => 'The versatile workhorse for festivals, theatre, and mid-size touring. Compact footprint with two 15.6-inch touchscreens and 60 playbacks.', 'cta' => 'Download datasheet & CAD', 's1l' => 'DMX Parameters (native / max)', 's1v' => '16,384 / 250,000', 's2l' => 'Motorized Faders & Encoders', 's2v' => '15 Faders · 60 Encoders', 's3l' => 'DMX512 Outputs', 's3v' => '6x XLR 5-Pin + 1x In', 's4l' => 'Dimensions / Weight', 's4v' => '860 × 663 mm · 21.5 kg'],
-            ['tab' => 'grandMA3 compact XT', 'name' => 'grandMA3 compact XT', 'desc' => 'Maximum mobility in fly-pack format with two integrated multi-touch screens and the complete grandMA3 command section.', 'cta' => 'Download datasheet & CAD', 's1l' => 'DMX Parameters (native / max)', 's1v' => '8,192 / 250,000', 's2l' => 'Motorized Faders & Encoders', 's2v' => '10 Faders · 40 Encoders', 's3l' => 'DMX512 Outputs', 's3v' => '6x XLR 5-Pin + 1x In', 's4l' => 'Dimensions / Weight', 's4v' => '655 × 501 mm · 16.3 kg'],
-            ['tab' => 'Processing Unit XL', 'name' => 'grandMA3 processing unit XL', 'desc' => 'Dedicated 2U rack computing power to expand large sessions up to 250,000 synchronized DMX parameters.', 'cta' => 'Download datasheet & CAD', 's1l' => 'Parameter Expansion', 's1v' => '+16,384 Parameters', 's2l' => 'Network Interfaces', 's2v' => '2x EtherCON 1 Gbit/s', 's3l' => 'DMX512 Outputs', 's3v' => '8x XLR 5-Pin (optically isolated)', 's4l' => 'Form Factor / Weight', 's4v' => '19" 2U · 6.4 kg'],
+            ['slot' => 'console-full-size', 'fallback_svg' => 'console-hero.svg', 'img_alt' => 'grandMA3 full-size lighting console hardware view', 'tab' => 'grandMA3 full-size', 'name' => 'grandMA3 full-size', 'desc' => 'The flagship console for stadium tours, broadcast studios, and opera houses. Three integrated 15.6-inch multi-touch monitors and 120 physical playbacks.', 'cta' => 'Download datasheet & CAD', 's1l' => 'DMX Parameters (native / max)', 's1v' => '20,480 / 250,000', 's2l' => 'Motorized Faders & Encoders', 's2v' => '30 Faders · 90 Encoders', 's3l' => 'DMX512 Outputs', 's3v' => '6x XLR 5-Pin + 1x In', 's4l' => 'Dimensions / Weight', 's4v' => '1256 × 539 mm · 44 kg'],
+            ['slot' => 'console-light', 'fallback_svg' => 'console-hero.svg', 'img_alt' => 'grandMA3 light lighting console hardware view', 'tab' => 'grandMA3 light', 'name' => 'grandMA3 light', 'desc' => 'The versatile workhorse for festivals, theatre, and mid-size touring. Compact footprint with two 15.6-inch touchscreens and 60 playbacks.', 'cta' => 'Download datasheet & CAD', 's1l' => 'DMX Parameters (native / max)', 's1v' => '16,384 / 250,000', 's2l' => 'Motorized Faders & Encoders', 's2v' => '15 Faders · 60 Encoders', 's3l' => 'DMX512 Outputs', 's3v' => '6x XLR 5-Pin + 1x In', 's4l' => 'Dimensions / Weight', 's4v' => '860 × 663 mm · 21.5 kg'],
+            ['slot' => 'console-compact-xt', 'fallback_svg' => 'console-hero.svg', 'img_alt' => 'grandMA3 compact XT portable lighting console hardware view', 'tab' => 'grandMA3 compact XT', 'name' => 'grandMA3 compact XT', 'desc' => 'Maximum mobility in fly-pack format with two integrated multi-touch screens and the complete grandMA3 command section.', 'cta' => 'Download datasheet & CAD', 's1l' => 'DMX Parameters (native / max)', 's1v' => '8,192 / 250,000', 's2l' => 'Motorized Faders & Encoders', 's2v' => '10 Faders · 40 Encoders', 's3l' => 'DMX512 Outputs', 's3v' => '6x XLR 5-Pin + 1x In', 's4l' => 'Dimensions / Weight', 's4v' => '655 × 501 mm · 16.3 kg'],
+            ['slot' => 'console-pu-xl', 'fallback_svg' => 'network-rack.svg', 'img_alt' => 'grandMA3 processing unit XL 2U rack hardware view', 'tab' => 'Processing Unit XL', 'name' => 'grandMA3 processing unit XL', 'desc' => 'Dedicated 2U rack computing power to expand large sessions up to 250,000 synchronized DMX parameters.', 'cta' => 'Download datasheet & CAD', 's1l' => 'Parameter Expansion', 's1v' => '+16,384 Parameters', 's2l' => 'Network Interfaces', 's2v' => '2x EtherCON 1 Gbit/s', 's3l' => 'DMX512 Outputs', 's3v' => '8x XLR 5-Pin (optically isolated)', 's4l' => 'Form Factor / Weight', 's4v' => '19" 2U · 6.4 kg'],
         ],
     ],
     'network' => [
@@ -448,14 +591,21 @@ $enStartRefs = $seedStartseite(0, [
         'subheader' => 'Field reports from stadium tours, broadcast installations, and company updates.',
     ],
     'resources' => [
-        'header' => 'Software, Manuals & MA University',
-        'bodytext' => 'Essential tools for daily production workflows: current software releases, online manuals, and certified training courses.',
-        'img_alt' => 'MA University training studio schematic with grandMA3 desks and 3D pre-visualization wall',
+        'header' => 'MA University — Be your Best.',
+        'bodytext' => 'Build your success brick by brick with globally standardized hands-on training, free e-learning, and grandMA3 software tools.',
+        'img_alt' => 'grandMA3 onPC command wing XT hardware for MA University training and software workflows',
         'cards' => [
-            ['Software & Firmware', 'grandMA3 v2.3.1', 'tertiary', 'Open downloads', 't3://page?uid=4', 'download'],
-            ['MA University', 'E-Learning & On-Site', 'default', 'Start courses', 't3://page?uid=5', 'arrow_forward'],
-            ['Online Manuals', 'grandMA3 · grandMA2 · dot2', 'default', 'Open manual', 't3://page?uid=4', 'menu_book'],
-            ['Demo Showfiles', 'Production templates', 'default', 'Download showfiles', 't3://page?uid=4', 'folder_open'],
+            ['E-Learning', 'Free self-paced modules', 'tertiary', 'Start e-learning', 't3://page?uid=5', 'arrow_forward'],
+            ['Software & Downloads', 'grandMA3 v2.3.1 · Startshow', 'default', 'Open downloads', 't3://page?uid=4', 'download'],
+            ['Online Manuals & Edutainment', 'grandMA3 · Video Tutorials', 'default', 'Open manuals', 't3://page?uid=4', 'menu_book'],
+            ['MA Forum', 'Direct operator & trainer exchange', 'default', 'Visit MA University', 't3://page?uid=5', 'arrow_forward'],
+        ],
+        'levels' => [
+            ['', 'First steps', 'MA Starter Pack, free e-learning, built-in MA Startshow & DMX-key starter', 't3://page?uid=5', 0],
+            ['', 'grandMA3 Essentials Training', 'Basics · Simple Programming · Presets and Cues · Phaser', 't3://page?uid=5', 0],
+            ['', 'grandMA3 User Training', 'Basics · Simple Programming · Presets and Sequences · Phaser · Further Functions and Settings', 't3://page?uid=5', 0],
+            ['', 'grandMA3 Advanced Training', 'Fixture Type Editing · Phasers · Recipes · Masks and Worlds · Timecode', 't3://page?uid=5', 0],
+            ['', 'MA System Specialist', 'Basics · Systems — dedicated system & network training with MA certified trainers', 't3://page?uid=5', 1],
         ],
     ],
 ]);
@@ -475,10 +625,10 @@ $seedStartseite(1, [
         'header' => 'Ein System, vier Ausbaustufen.',
         'bodytext' => 'Jede grandMA3 Konsole nutzt dieselbe Software-Architektur, dasselbe Showfile-Format und volle Session-Kompatibilität.',
         'consoles' => [
-            ['tab' => 'grandMA3 full-size', 'name' => 'grandMA3 full-size', 'desc' => 'Das Flaggschiff für internationale Stadion-Tourneen, TV-Studios und Opernhäuser. Drei integrierte 15,6-Zoll-Multi-Touch-Monitore und 120 physische Playbacks.', 'cta' => 'Datenblatt & CAD laden', 's1l' => 'DMX-Parameter (nativ / max)', 's1v' => '20.480 / 250.000', 's2l' => 'Motorfader & Encoder', 's2v' => '30 Fader · 90 Drehgeber', 's3l' => 'DMX512-Ausgänge', 's3v' => '6x XLR 5-Pin + 1x In', 's4l' => 'Abmessungen / Gewicht', 's4v' => '1298 × 663 mm · 32,7 kg'],
-            ['tab' => 'grandMA3 light', 'name' => 'grandMA3 light', 'desc' => 'Das universelle Arbeitspferd für Festivals, Theater und mittlere Tourneen. Kompakte Stellfläche mit zwei 15,6-Zoll-Touchscreens und 60 Playbacks.', 'cta' => 'Datenblatt & CAD laden', 's1l' => 'DMX-Parameter (nativ / max)', 's1v' => '16.384 / 250.000', 's2l' => 'Motorfader & Encoder', 's2v' => '15 Fader · 60 Drehgeber', 's3l' => 'DMX512-Ausgänge', 's3v' => '6x XLR 5-Pin + 1x In', 's4l' => 'Abmessungen / Gewicht', 's4v' => '860 × 663 mm · 21,5 kg'],
-            ['tab' => 'grandMA3 compact XT', 'name' => 'grandMA3 compact XT', 'desc' => 'Maximale Mobilität im Handgepäck-Format mit zwei integrierten Multi-Touch-Bildschirmen und vollwertigem grandMA3 Kommando-Layout.', 'cta' => 'Datenblatt & CAD laden', 's1l' => 'DMX-Parameter (nativ / max)', 's1v' => '8.192 / 250.000', 's2l' => 'Motorfader & Encoder', 's2v' => '10 Fader · 40 Drehgeber', 's3l' => 'DMX512-Ausgänge', 's3v' => '6x XLR 5-Pin + 1x In', 's4l' => 'Abmessungen / Gewicht', 's4v' => '655 × 501 mm · 16,3 kg'],
-            ['tab' => 'Processing Unit XL', 'name' => 'grandMA3 processing unit XL', 'desc' => 'Rechenleistung im 2HE-Rackformat zur Erweiterung großer Sessions auf bis zu 250.000 synchronisierte DMX-Parameter.', 'cta' => 'Datenblatt & CAD laden', 's1l' => 'Parameter-Erweiterung', 's1v' => '+16.384 Parameter', 's2l' => 'Netzwerk-Interfaces', 's2v' => '2x EtherCON 1 Gbit/s', 's3l' => 'DMX512-Ausgänge', 's3v' => '8x XLR 5-Pin (optisch isoliert)', 's4l' => 'Bauform / Gewicht', 's4v' => '19" 2HE · 6,4 kg'],
+            ['slot' => 'console-full-size', 'fallback_svg' => 'console-hero.svg', 'img_alt' => 'grandMA3 full-size Lichtstellpult Produktansicht', 'tab' => 'grandMA3 full-size', 'name' => 'grandMA3 full-size', 'desc' => 'Das Flaggschiff für internationale Stadion-Tourneen, TV-Studios und Opernhäuser. Drei integrierte 15,6-Zoll-Multi-Touch-Monitore und 120 physische Playbacks.', 'cta' => 'Datenblatt & CAD laden', 's1l' => 'DMX-Parameter (nativ / max)', 's1v' => '20.480 / 250.000', 's2l' => 'Motorfader & Encoder', 's2v' => '30 Fader · 90 Drehgeber', 's3l' => 'DMX512-Ausgänge', 's3v' => '6x XLR 5-Pin + 1x In', 's4l' => 'Abmessungen / Gewicht', 's4v' => '1256 × 539 mm · 44 kg'],
+            ['slot' => 'console-light', 'fallback_svg' => 'console-hero.svg', 'img_alt' => 'grandMA3 light Lichtstellpult Produktansicht', 'tab' => 'grandMA3 light', 'name' => 'grandMA3 light', 'desc' => 'Das universelle Arbeitspferd für Festivals, Theater und mittlere Tourneen. Kompakte Stellfläche mit zwei 15,6-Zoll-Touchscreens und 60 Playbacks.', 'cta' => 'Datenblatt & CAD laden', 's1l' => 'DMX-Parameter (nativ / max)', 's1v' => '16.384 / 250.000', 's2l' => 'Motorfader & Encoder', 's2v' => '15 Fader · 60 Drehgeber', 's3l' => 'DMX512-Ausgänge', 's3v' => '6x XLR 5-Pin + 1x In', 's4l' => 'Abmessungen / Gewicht', 's4v' => '860 × 663 mm · 21,5 kg'],
+            ['slot' => 'console-compact-xt', 'fallback_svg' => 'console-hero.svg', 'img_alt' => 'grandMA3 compact XT mobiles Lichtstellpult Produktansicht', 'tab' => 'grandMA3 compact XT', 'name' => 'grandMA3 compact XT', 'desc' => 'Maximale Mobilität im Handgepäck-Format mit zwei integrierten Multi-Touch-Bildschirmen und vollwertigem grandMA3 Kommando-Layout.', 'cta' => 'Datenblatt & CAD laden', 's1l' => 'DMX-Parameter (nativ / max)', 's1v' => '8.192 / 250.000', 's2l' => 'Motorfader & Encoder', 's2v' => '10 Fader · 40 Drehgeber', 's3l' => 'DMX512-Ausgänge', 's3v' => '6x XLR 5-Pin + 1x In', 's4l' => 'Abmessungen / Gewicht', 's4v' => '655 × 501 mm · 16,3 kg'],
+            ['slot' => 'console-pu-xl', 'fallback_svg' => 'network-rack.svg', 'img_alt' => 'grandMA3 processing unit XL 2HE-Rack Produktansicht', 'tab' => 'Processing Unit XL', 'name' => 'grandMA3 processing unit XL', 'desc' => 'Rechenleistung im 2HE-Rackformat zur Erweiterung großer Sessions auf bis zu 250.000 synchronisierte DMX-Parameter.', 'cta' => 'Datenblatt & CAD laden', 's1l' => 'Parameter-Erweiterung', 's1v' => '+16.384 Parameter', 's2l' => 'Netzwerk-Interfaces', 's2v' => '2x EtherCON 1 Gbit/s', 's3l' => 'DMX512-Ausgänge', 's3v' => '8x XLR 5-Pin (optisch isoliert)', 's4l' => 'Bauform / Gewicht', 's4v' => '19" 2HE · 6,4 kg'],
         ],
     ],
     'network' => [
@@ -497,14 +647,21 @@ $seedStartseite(1, [
         'subheader' => 'Einsatzberichte aus Stadion-Tourneen, Broadcast-Produktionen und Unternehmensmeldungen.',
     ],
     'resources' => [
-        'header' => 'Software, Manuals & MA University',
-        'bodytext' => 'Alle Werkzeuge für den täglichen Produktionseinsatz: aktuelle Software-Releases, Online-Handbücher und zertifizierte Trainings.',
-        'img_alt' => 'MA University Trainingsstudio mit grandMA3 Konsolen und 3D-Visualisierung',
+        'header' => 'MA University — Be your Best.',
+        'bodytext' => 'Bau dir deinen Erfolg — Stein für Stein mit unseren zertifizierten Präsenzschulungen, kostenlosem E-Learning und grandMA3 Software-Tools.',
+        'img_alt' => 'grandMA3 onPC command wing XT Hardware für MA University Trainings und Software-Workflows',
         'cards' => [
-            ['Software & Firmware', 'grandMA3 v2.3.1', 'tertiary', 'Downloads öffnen', 't3://page?uid=4', 'download'],
-            ['MA University', 'E-Learning & Präsenz', 'default', 'Kurse starten', 't3://page?uid=5', 'arrow_forward'],
-            ['Online Manuals', 'grandMA3 · grandMA2 · dot2', 'default', 'Handbuch öffnen', 't3://page?uid=4', 'menu_book'],
-            ['Demo-Showfiles', 'Praxis-Vorlagen', 'default', 'Showfiles laden', 't3://page?uid=4', 'folder_open'],
+            ['E-Learning', 'Kostenlose Online-Module', 'tertiary', 'E-Learning starten', 't3://page?uid=5', 'arrow_forward'],
+            ['Software & Downloads', 'grandMA3 v2.3.1 · Startshow', 'default', 'Downloads öffnen', 't3://page?uid=4', 'download'],
+            ['Online Manuals & Edutainment', 'grandMA3 · Video-Tutorials', 'default', 'Handbücher öffnen', 't3://page?uid=4', 'menu_book'],
+            ['MA Forum', 'Austausch mit Trainern & Anwendern', 'default', 'MA University öffnen', 't3://page?uid=5', 'arrow_forward'],
+        ],
+        'levels' => [
+            ['', 'First steps', 'MA Starter Pack, kostenloses E-Learning, MA Startshow & DMX-key starter', 't3://page?uid=5', 0],
+            ['', 'grandMA3 Essentials Training', 'Grundlagen · Einfache Programmierung · Presets und Cues · Phaser', 't3://page?uid=5', 0],
+            ['', 'grandMA3 User Training', 'Grundlagen · Einfache Programmierung · Presets und Sequenzen · Phaser · Weitere Funktionen und Einstellungen', 't3://page?uid=5', 0],
+            ['', 'grandMA3 Advanced Training', 'Fixture Type Editing · Phasers · Recipes · Masks and Worlds · Timecode', 't3://page?uid=5', 0],
+            ['', 'MA System Specialist', 'Grundlagen · Systems — dediziertes System- & Netzwerk-Training mit zertifizierten MA Trainern', 't3://page?uid=5', 1],
         ],
     ],
 ], $enStartRefs);
@@ -535,7 +692,7 @@ foreach ([0, 1] as $langUid) {
     if (!$isDe) {
         $enSub['pHero'] = $pHeroUid;
     }
-    $imgId = $attachImage($pHeroUid, 2, 'tt_content', 'malighting_hero_image', 'console-hero.svg', $langUid, 'grandMA3 full-size', $isDe ? $enSub['pHeroImg'] : 0);
+    $imgId = $attachImage($pHeroUid, 2, 'tt_content', 'malighting_hero_image', 'console-full-size', $langUid, 'grandMA3 full-size', $isDe ? $enSub['pHeroImg'] : 0, 0, 'console-hero.svg');
     if (!$isDe) {
         $enSub['pHeroImg'] = $imgId;
     }
@@ -555,17 +712,39 @@ foreach ([0, 1] as $langUid) {
         }
     }
 
-    // Product Specs table (colPos 0) on uid=2
-    $specs = [
-        [$isDe ? 'System' : 'System', $isDe ? 'Parameter nativ' : 'Real-time Parameters (native)', $isDe ? '20.480' : '20,480'],
-        [$isDe ? 'System' : 'System', $isDe ? 'Max. Session-Parameter' : 'Max. Session Parameters', $isDe ? '250.000' : '250,000'],
-        [$isDe ? 'Steuerung' : 'Control', $isDe ? 'Motorfader (60 mm)' : 'Motorized Faders (60 mm)', '30'],
-        [$isDe ? 'Steuerung' : 'Control', $isDe ? 'Dual-Encoder (16 Bit)' : 'Dual Encoders (16 Bit)', '5 + 90 Rotary'],
-        [$isDe ? 'Anschlüsse' : 'Connectors', 'DMX512-A', '6x XLR 5-Pin Out · 1x In'],
-        [$isDe ? 'Anschlüsse' : 'Connectors', 'Ethernet (MA-Net3 / sACN / Art-Net)', '3x EtherCON 1 Gbit/s'],
-        [$isDe ? 'Mechanik' : 'Mechanical', $isDe ? 'Abmessungen (B × T × H)' : 'Dimensions (W × D × H)', '1298 × 663 × 187 mm'],
-        [$isDe ? 'Elektrik' : 'Electrical', $isDe ? 'Netzspannung' : 'Operating Voltage', '100–240 V AC · 50/60 Hz'],
-    ];
+    // Product Specs table (colPos 0) on uid=2 — prefers live-scraped grandMA3 specs when available
+    $scrapedSpecsKey = $isDe ? 'deSpecs' : 'enSpecs';
+    $scrapedFullSizeSpecs = is_array($demoManifest) && isset($demoManifest['products']['full-size'][$scrapedSpecsKey]) && is_array($demoManifest['products']['full-size'][$scrapedSpecsKey])
+        ? $demoManifest['products']['full-size'][$scrapedSpecsKey]
+        : [];
+
+    if (count($scrapedFullSizeSpecs) > 0) {
+        $specs = [];
+        foreach (array_slice($scrapedFullSizeSpecs, 0, 10) as $row) {
+            $param = is_string($row['label'] ?? null) ? mb_strimwidth($row['label'], 0, 240, '…', 'UTF-8') : '';
+            $val = is_string($row['value'] ?? null) ? mb_strimwidth($formatLocaleNumbers($row['value'], $isDe), 0, 240, '…', 'UTF-8') : '';
+            if ($param !== '' && $val !== '') {
+                $cat = match (true) {
+                    stripos($param, 'parameter') !== false => 'System',
+                    stripos($param, 'volt') !== false || stripos($param, 'power') !== false || stripos($param, 'leistung') !== false || stripos($param, 'spannung') !== false => $isDe ? 'Elektrik' : 'Electrical',
+                    stripos($param, 'connector') !== false || stripos($param, 'anschl') !== false => $isDe ? 'Anschlüsse' : 'Connectors',
+                    default => $isDe ? 'Mechanik' : 'Mechanical',
+                };
+                $specs[] = [$cat, $param, $val];
+            }
+        }
+    } else {
+        $specs = [
+            [$isDe ? 'System' : 'System', $isDe ? 'Parameter nativ' : 'Real-time Parameters (native)', $isDe ? '20.480' : '20,480'],
+            [$isDe ? 'System' : 'System', $isDe ? 'Max. Session-Parameter' : 'Max. Session Parameters', $isDe ? '250.000' : '250,000'],
+            [$isDe ? 'Steuerung' : 'Control', $isDe ? 'Motorfader (60 mm)' : 'Motorized Faders (60 mm)', '30'],
+            [$isDe ? 'Steuerung' : 'Control', $isDe ? 'Dual-Encoder (16 Bit)' : 'Dual Encoders (16 Bit)', '5 + 90 Rotary'],
+            [$isDe ? 'Anschlüsse' : 'Connectors', 'DMX512-A', '6x XLR 5-Pin Out · 1x In'],
+            [$isDe ? 'Anschlüsse' : 'Connectors', 'Ethernet (MA-Net3 / sACN / Art-Net)', '3x EtherCON 1 Gbit/s'],
+            [$isDe ? 'Mechanik' : 'Mechanical', $isDe ? 'Abmessungen (B × T × H)' : 'Dimensions (W × D × H)', '1256 × 539 × 181 mm'],
+            [$isDe ? 'Elektrik' : 'Electrical', $isDe ? 'Netzspannung' : 'Operating Voltage', '100–240 V AC · 50/60 Hz'],
+        ];
+    }
     $enSpecParent = $isDe ? $enSub['pSpec'] : 0;
     $conn->insert('tt_content', [
         'pid' => 2, 'tstamp' => $now, 'crdate' => $now, 'colPos' => 0, 'sorting' => 100,
@@ -615,7 +794,7 @@ foreach ([0, 1] as $langUid) {
     if (!$isDe) {
         $enSub['nHero'] = $nHeroUid;
     }
-    $nImgId = $attachImage($nHeroUid, 3, 'tt_content', 'malighting_hero_image', 'network-rack.svg', $langUid, 'MA Network Switch', $isDe ? $enSub['nHeroImg'] : 0);
+    $nImgId = $attachImage($nHeroUid, 3, 'tt_content', 'malighting_hero_image', 'network-switch', $langUid, 'MA Network Switch', $isDe ? $enSub['nHeroImg'] : 0, 0, 'network-rack.svg');
     if (!$isDe) {
         $enSub['nHeroImg'] = $nImgId;
     }
@@ -656,6 +835,7 @@ foreach ([0, 1] as $langUid) {
         'CType' => 'news_newsliststicky', 'sys_language_uid' => $langUid,
         'l18n_parent' => $enNl, 'l10n_source' => $enNl,
         'header' => $isDe ? 'Aktuelle Produktionen & News' : 'Latest Productions & News',
+        'header_layout' => 100,
         'subheader' => $isDe ? 'Einsatzberichte aus Stadion-Tourneen, Broadcast-Produktionen und Unternehmensmeldungen.' : 'Field reports from stadium tours, broadcast productions, and company announcements.',
         'pages' => '11',
     ]);
@@ -674,14 +854,127 @@ foreach ([0, 1] as $langUid) {
         $enSub['newsDetail'] = (int)$conn->lastInsertId();
     }
 
-    // Legal pages (uid=5, 8, 9, 10)
+    // Dedicated MA University page (uid=5): stepped 5-level ladder + onPC training hardware band
+    $uniCards = $isDe
+        ? [
+            ['E-Learning', 'Kostenlose Online-Module', 'tertiary', 'E-Learning starten', 't3://page?uid=4', 'arrow_forward'],
+            ['Edutainment — Watch and learn', 'Video-Tutorials & MA Tips', 'default', 'Tutorials ansehen', 't3://page?uid=4', 'menu_book'],
+            ['Software & Demo-Showfiles', 'grandMA3 onPC & Startshow', 'default', 'Downloads öffnen', 't3://page?uid=4', 'download'],
+            ['MA Forum', 'Weltweiter Experten-Austausch', 'default', 'Community entdecken', 't3://page?uid=6', 'arrow_forward'],
+        ]
+        : [
+            ['E-Learning', 'Free self-paced modules', 'tertiary', 'Start e-learning', 't3://page?uid=4', 'arrow_forward'],
+            ['Edutainment — Watch and learn', 'Video tutorials & MA Tips', 'default', 'Watch tutorials', 't3://page?uid=4', 'menu_book'],
+            ['Software & Demo Showfiles', 'grandMA3 onPC & Startshow', 'default', 'Open downloads', 't3://page?uid=4', 'download'],
+            ['MA Forum', 'Global operator community', 'default', 'Explore community', 't3://page?uid=6', 'arrow_forward'],
+        ];
+    $uniLevels = $isDe
+        ? [
+            ['', 'First steps', 'MA Starter Pack, kostenloses E-Learning, MA Startshow & DMX-key starter', 't3://page?uid=4', 0],
+            ['', 'grandMA3 Essentials Training', 'Grundlagen · Einfache Programmierung · Presets und Cues · Phaser', 't3://page?uid=4', 0],
+            ['', 'grandMA3 User Training', 'Grundlagen · Einfache Programmierung · Presets und Sequenzen · Phaser · Weitere Funktionen und Einstellungen', 't3://page?uid=4', 0],
+            ['', 'grandMA3 Advanced Training', 'Fixture Type Editing · Phasers · Recipes · Masks and Worlds · Timecode', 't3://page?uid=4', 0],
+            ['', 'MA System Specialist', 'Grundlagen · Systems — dediziertes System- & Netzwerk-Training mit zertifizierten MA Trainern', 't3://page?uid=4', 1],
+        ]
+        : [
+            ['', 'First steps', 'MA Starter Pack, free e-learning, built-in MA Startshow & DMX-key starter', 't3://page?uid=4', 0],
+            ['', 'grandMA3 Essentials Training', 'Basics · Simple Programming · Presets and Cues · Phaser', 't3://page?uid=4', 0],
+            ['', 'grandMA3 User Training', 'Basics · Simple Programming · Presets and Sequences · Phaser · Further Functions and Settings', 't3://page?uid=4', 0],
+            ['', 'grandMA3 Advanced Training', 'Fixture Type Editing · Phasers · Recipes · Masks and Worlds · Timecode', 't3://page?uid=4', 0],
+            ['', 'MA System Specialist', 'Basics · Systems — dedicated system & network training with MA certified trainers', 't3://page?uid=4', 1],
+        ];
+
+    $enUniRes = $isDe ? $enSub['uniRes'] : 0;
+    $conn->insert('tt_content', [
+        'pid' => 5, 'tstamp' => $now, 'crdate' => $now, 'colPos' => 0, 'sorting' => 100,
+        'CType' => 'malighting_resource_grid', 'sys_language_uid' => $langUid,
+        'l18n_parent' => $enUniRes, 'l10n_source' => $enUniRes,
+        'header' => 'MA University — Be your Best.',
+        'bodytext' => $isDe
+            ? 'Bau dir deinen Erfolg — Stein für Stein mit den weltweit einheitlich zertifizierten Präsenz- und E-Learning-Kursen der MA University.'
+            : 'Build your success — brick by brick with globally standardized hands-on training and free e-learning from MA University.',
+        'malighting_resourcegrid_image' => 0,
+        'malighting_resourcegrid_cards' => count($uniCards),
+        'malighting_resourcegrid_levels' => count($uniLevels),
+    ]);
+    $uniResUid = (int)$conn->lastInsertId();
+    if (!$isDe) {
+        $enSub['uniRes'] = $uniResUid;
+    }
+    foreach ($uniCards as $i => [$title, $sub, $tone, $cta, $link, $icon]) {
+        $enChild = $isDe ? $enSub['uniCards'][$i] : 0;
+        $conn->insert('malighting_resourcegrid_cards', [
+            'pid' => 5, 'tstamp' => $now, 'crdate' => $now, 'sorting' => ($i + 1) * 100,
+            'sys_language_uid' => $langUid, 'l10n_parent' => $enChild, 'l10n_source' => $enChild,
+            'foreign_table_parent_uid' => $uniResUid, 'title' => $title, 'subtitle' => $sub, 'accent_tone' => $tone,
+            'cta_label' => $cta, 'cta_link' => $link, 'icon' => $icon,
+        ]);
+        if (!$isDe) {
+            $enSub['uniCards'][$i] = (int)$conn->lastInsertId();
+        }
+    }
+    foreach ($uniLevels as $i => [$code, $title, $desc, $link, $isCapstone]) {
+        $enChild = $isDe ? $enSub['uniLevels'][$i] : 0;
+        $conn->insert('malighting_resourcegrid_levels', [
+            'pid' => 5, 'tstamp' => $now, 'crdate' => $now, 'sorting' => ($i + 1) * 100,
+            'sys_language_uid' => $langUid, 'l10n_parent' => $enChild, 'l10n_source' => $enChild,
+            'foreign_table_parent_uid' => $uniResUid,
+            'step_code' => $code, 'title' => $title, 'description' => $desc,
+            'link' => $link, 'is_capstone' => $isCapstone,
+        ]);
+        if (!$isDe) {
+            $enSub['uniLevels'][$i] = (int)$conn->lastInsertId();
+        }
+    }
+
+    // Second band on MA University page: Hands-on Training & Starter Pack hardware showcase
+    $uniLabRows = $isDe
+        ? [
+            ['MA Starter Pack', 'Kostenlose onPC Software + vorprogrammierte Startshow', 'grandMA3 onPC', 'tertiary'],
+            ['E-Learning Plattform', 'Interaktive Module, Videos und Wissens-Quizzes', '24/7 kostenlos', 'tertiary'],
+            ['Zertifizierte Trainer', 'Einheitliches Curriculum über weltweite Partner', 'MA Certified', 'amber'],
+            ['Hands-on Hardware', 'Praxis-Übungen an echten grandMA3 Konsolen & Wings', 'Vor Ort', 'default'],
+        ]
+        : [
+            ['MA Starter Pack', 'Free onPC software paired with pre-built startshow', 'grandMA3 onPC', 'tertiary'],
+            ['E-Learning Platform', 'Self-paced interactive modules, videos & quizzes', 'Free 24/7', 'tertiary'],
+            ['Certified Trainers', 'Globally standardized curriculum via local distributors', 'MA Certified', 'amber'],
+            ['Hands-On Hardware', 'In-person labs on real grandMA3 consoles & wings', 'On-site Labs', 'default'],
+        ];
+    $enUniLab = $isDe ? $enSub['uniLab'] : 0;
+    $conn->insert('tt_content', [
+        'pid' => 5, 'tstamp' => $now, 'crdate' => $now, 'colPos' => 0, 'sorting' => 200,
+        'CType' => 'malighting_network_specs', 'sys_language_uid' => $langUid,
+        'l18n_parent' => $enUniLab, 'l10n_source' => $enUniLab,
+        'header' => $isDe ? 'Software. Hardware. Praxis-Training.' : 'Software. Hardware. Hands-On Practice.',
+        'bodytext' => $isDe
+            ? 'Starte am eigenen Laptop mit grandMA3 onPC und steige im zertifizierten Präsenztraining nahtlos auf das Pult um.'
+            : 'Start on your own laptop with grandMA3 onPC, then step straight onto certified hardware desks with MA trainers worldwide.',
+        'malighting_networkspecs_image' => 1,
+        'malighting_networkspecs_spec_rows' => count($uniLabRows),
+    ]);
+    $uniLabUid = (int)$conn->lastInsertId();
+    if (!$isDe) {
+        $enSub['uniLab'] = $uniLabUid;
+    }
+    $uniLabImg = $attachImage($uniLabUid, 5, 'tt_content', 'malighting_networkspecs_image', 'training-studio', $langUid, $isDe ? 'grandMA3 onPC command wing XT Trainings-Hardware' : 'grandMA3 onPC command wing XT training hardware', $isDe ? $enSub['uniLabImg'] : 0, 0, 'training-studio.svg');
+    if (!$isDe) {
+        $enSub['uniLabImg'] = $uniLabImg;
+    }
+    foreach ($uniLabRows as $i => [$title, $desc, $telemetry, $tone]) {
+        $enChild = $isDe ? $enSub['uniLabRows'][$i] : 0;
+        $conn->insert('malighting_networkspecs_spec_rows', [
+            'pid' => 5, 'tstamp' => $now, 'crdate' => $now, 'sorting' => ($i + 1) * 100,
+            'sys_language_uid' => $langUid, 'l10n_parent' => $enChild, 'l10n_source' => $enChild,
+            'foreign_table_parent_uid' => $uniLabUid, 'title' => $title, 'description' => $desc, 'telemetry' => $telemetry, 'accent_tone' => $tone,
+        ]);
+        if (!$isDe) {
+            $enSub['uniLabRows'][$i] = (int)$conn->lastInsertId();
+        }
+    }
+
+    // Legal pages (uid=8, 9, 10)
     $legalContent = [
-        5 => [
-            'h' => $isDe ? 'Zertifiziertes Training für Lichtprogrammierer' : 'Certified Training for Lighting Programmers',
-            'b' => $isDe
-                ? '<p>Die MA University bietet strukturierte E-Learning-Module und Präsenzkurse für grandMA3 Einsteiger, Umsteiger und Systemtechniker.</p><h2>Kursmodule</h2><ul><li>grandMA3 User Training (Grundlagen &amp; Patch)</li><li>grandMA3 Advanced Programming &amp; Timecode</li><li>MA-Net3 Netzwerkplanung für Touring &amp; Broadcast</li></ul>'
-                : '<p>MA University provides structured e-learning modules and hands-on studio courses for grandMA3 operators and system engineers.</p><h2>Course Tracks</h2><ul><li>grandMA3 User Training (Fundamentals &amp; Patch)</li><li>grandMA3 Advanced Programming &amp; Timecode</li><li>MA-Net3 Network Engineering for Touring &amp; Broadcast</li></ul>',
-        ],
         8 => [
             'h' => $isDe ? 'Angaben gemäß § 5 DDG' : 'Corporate Information',
             'b' => $isDe

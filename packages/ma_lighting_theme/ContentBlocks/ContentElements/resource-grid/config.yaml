@@ -59,3 +59,24 @@ fields:
             value: menu_book
           - label: Folder open
             value: folder_open
+  - identifier: levels
+    type: Collection
+    label: MA University progression levels
+    labelField: title
+    maxitems: 6
+    fields:
+      - identifier: step_code
+        type: Text
+        label: Level code (e.g. L1)
+      - identifier: title
+        type: Text
+        label: Level title
+      - identifier: description
+        type: Text
+        label: Level summary
+      - identifier: link
+        type: Link
+        label: Destination link
+      - identifier: is_capstone
+        type: Checkbox
+        label: Highlight as certification capstone

@@ -2,12 +2,12 @@
 <section id="netzwerk" class="border-b border-outline-variant bg-surface-container-lowest py-10 md:py-section">
     <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-center">
         <div class="lg:col-span-5 min-w-0">
-            <div class="rounded-md overflow-hidden border border-outline-variant bg-surface-container">
+            <div class="rounded-md overflow-hidden border border-outline-variant bg-gradient-to-b from-surface-container-high to-surface-container-low">
                 <f:if condition="{data.image.0}">
                     <f:then>
                         <f:image image="{data.image.0}"
                                  alt="{f:if(condition: data.image.0.alternative, then: data.image.0.alternative, else: data.header)}"
-                                 class="w-full h-56 sm:h-72 lg:h-[380px] object-cover block"
+                                 class="w-full h-56 sm:h-72 lg:h-[380px] object-contain p-6 sm:p-8 block"
                                  loading="lazy" />
                     </f:then>
                     <f:else>

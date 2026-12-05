@@ -35,6 +35,11 @@ A bilingual **TYPO3 v13.4 LTS** site package (`packages/ma_lighting_theme/`) imp
    pnpm build
    bash scripts/seed-typo3.sh
    ```
+   *(Optional — populate live demo photography, EN/DE news, and grandMA3 specs from `malighting.com` into gitignored local FAL storage before seeding; falls back automatically to the committed SVG placeholders if skipped):*
+   ```bash
+   pnpm demo:scrape
+   bash scripts/seed-typo3.sh
+   ```
 5. Open the running site:
    - English (default): `http://localhost:8080/`
    - Deutsch: `http://localhost:8080/de/`

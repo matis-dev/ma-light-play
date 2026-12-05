@@ -63,3 +63,28 @@ By: user (`rolling-history`) · revisit if: commitlint or a CI commit-message ch
 Why: Keeps `packages/ma_lighting_theme/composer.json`, `packages/ma_lighting_theme/ext_emconf.php`, and `package.json` synchronized per tagged release while staying at `0.1.0` for initial pre-release work.
 Rejected: Unversioned `[Unreleased]`-only tracking (`n-a`).
 By: user (`rolling-history`) · revisit if: deployment switches to date-based or CI build-number releases.
+
+### 2026-12-05 — Scrape all demo slots (console/network/training photos, EN & DE news, and grandMA3 specs) from `malighting.com`
+Why: Replaces SVG placeholders and synthetic demo copy with authentic MA Lighting photography, specs, and bilingual news articles for a realistic live demo while preserving the EN-only Story 3 fallback behavior.
+Rejected: Images-only scraping; Startseite & News-only scraping.
+By: user (`planning-architect`) · revisit if: official brand asset packages or a TYPO3 content export replace web scraping.
+
+### 2026-12-05 — Store scraped demo content and images in gitignored local folders with automatic fallback to committed SVG placeholders
+Why: Keeps third-party copyrighted MA Lighting photography out of git history and preserves offline/CI test determinism while allowing a repeatable one-command local scrape and seed workflow.
+Rejected: Committing scraped JSON and images directly into the repository.
+By: user (`planning-architect`) · revisit if: MA Lighting provides licensed media cleared for repository check-in.
+
+### 2026-12-05 — Add per-console hardware photos to each Console Comparator tab (`console-comparator` Content Block)
+Why: Lets visitors see each of the four grandMA3 hardware tiers (`full-size`, `light`, `compact XT`, `Processing Unit XL`) alongside its technical specs when switching tabs.
+Rejected: Keeping the `console-comparator` schema text-only without per-model images.
+By: user (`planning-architect`) · revisit if: comparator layout simplifies back to a pure telemetry spec table.
+
+### 2026-12-05 — Use a stepped 5-level MA University progression ladder on Startseite and `/ma-university`
+Why: Mirrors the official `malighting.com/ma-university/` "brick by brick" curriculum (`First steps` → `Essentials` → `User` → `Advanced` → `MA System Specialist`) plus the 4 learning channels, adapted to Vantage Stage System obsidian surfaces with an elevated MA Red hairline highlight on `MA System Specialist` and exact live syllabus topics (no `L1`–`L5` labels, no solid amber fill).
+Rejected: Startseite-only ladder; `/ma-university`-only ladder; keeping `/ma-university` as a plain legal prose page; solid `#F5A623` yellow/amber card fill.
+By: user (`design-architect`) · revisit if: MA University restructures its official training track levels.
+
+### 2026-12-05 — Invert `[M][A]` brand mark letter colors across header and footer
+Why: Pairs dark slate `M` (`surface-container-highest`) inside the MA Red square with MA Red `A` inside the dark slate square as exact color inverses.
+Rejected: White letters on both squares; swapping tile backgrounds while keeping white letters.
+By: user (`rolling-history`) · revisit if: official MA Lighting vector SVG mark replaces the CSS tile mark.

@@ -9,7 +9,8 @@ finishers:
   -
     identifier: EmailToReceiver
     options:
-      subject: 'Support request: {category} – {lastName}'
+      # Only allowlisted fields here: free text would let any submitter write the support inbox's subject line
+      subject: 'Support request: {category}'
       # RFC 2606 placeholder: never a real inbox. Production sets the recipient via the plugin's finisher override.
       recipients:
         support@example.com: 'MA Support'
@@ -46,6 +47,10 @@ renderables:
             other: Other
         validators:
           - identifier: NotEmpty
+          # Core does not check a submitted value against the options; this value lands in the email subject
+          - identifier: RegularExpression
+            options:
+              regularExpression: '/^(grandMA3|grandMA2|grandMA1|dot2|ma-network-switch|ma-dimming|other)$/'
       -
         identifier: softwareVersion
         type: Text
@@ -165,6 +170,9 @@ renderables:
           fluidAdditionalAttributes: { required: required, autocomplete: country }
         validators:
           - identifier: NotEmpty
+          - identifier: RegularExpression
+            options:
+              regularExpression: '/^[A-Z]{2}$/'
       -
         identifier: email
         type: Email

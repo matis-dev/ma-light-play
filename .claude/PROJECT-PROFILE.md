@@ -147,6 +147,7 @@
   - `Never place [hidden] { display: none !important; } inside @layer base — in CSS Cascade Layers, layered !important overrides unlayered rules like @media (scripting: none).`
   - `Stitch HTML prototypes contain temporary lh3.googleusercontent.com URLs and external font CDNs — guarded by tests/unit/templateSecurity.spec.ts.`
   - `Content Blocks caches compiled YAML TCA/SQL definitions in var/cache/; clear var/cache/ before running SchemaMigrator in scripts/seed-typo3.sh whenever a config.yaml field is added.`
+  - `pnpm build replaces the hashed Vite CSS/JS, but TYPO3's page cache keeps linking the old file (404): run docker compose exec -T -u www-data web vendor/bin/typo3 cache:flush after <build> and before <e2e>/<a11y>, or every page renders unstyled and axe fails target-size on all routes.`
 - **Security-sensitive sinks in this codebase:** `Fluid templates (zero f:format.raw; guarded by tests/unit/templateSecurity.spec.ts), Vite dev CORS (http://localhost:8080 only), local .env gitignored.`
 
 ## Recurring Propagation Sites
@@ -156,4 +157,7 @@
 - **Design tokens** → `docs/ma_lighting_design_system.md` ↔ `packages/ma_lighting_theme/Resources/Private/Styles/Styles.entry.css`
 - **Content Block schemas** → `packages/ma_lighting_theme/ContentBlocks/ContentElements/*/config.yaml` ↔ `templates/frontend.html` ↔ `scripts/seed-data.php`
 - **Locale config** → `config/sites/ma-lighting/config.yaml` ↔ `packages/ma_lighting_theme/Resources/Private/Language/*.xlf` ↔ `scripts/seed-data.php`
+- **EXT:form finisher text** → `packages/ma_lighting_theme/Resources/Private/Forms/*.form.yaml` finisher `options` (subject, message) ↔ `finisher.<Identifier>.<option>` trans-units in `Resources/Private/Language/Form/locallang.xlf` and `de.locallang.xlf` — the XLF wins at runtime, so a YAML-only edit changes nothing
 - **Vite entrypoints** → `packages/ma_lighting_theme/Configuration/ViteEntrypoints.json` ↔ `vite.config.ts` ↔ `packages/ma_lighting_theme/Resources/Private/Layouts/Page/Default.html`
+
+<!-- m-skills-fingerprint: 108838024 -->

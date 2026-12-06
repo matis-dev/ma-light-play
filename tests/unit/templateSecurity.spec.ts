@@ -90,4 +90,44 @@ describe("Support request form definition invariants", () => {
   it("keeps a stateless honeypot that does not depend on an anonymous session", () => {
     expect(formYaml).toMatch(/identifier: website\n\s+type: Honeypot[\s\S]*?- identifier: Empty/);
   });
+
+  it("accepts only the listed category options and a two-letter country code shape server-side", () => {
+    const category = formYaml.slice(
+      formYaml.indexOf("identifier: category"),
+      formYaml.indexOf("identifier: softwareVersion"),
+    );
+    const optionBlock = category.slice(
+      category.indexOf("options:"),
+      category.indexOf("validators:"),
+    );
+    const optionKeys = [...optionBlock.matchAll(/^\s{12}([\w-]+):/gm)].map((m) => m[1]);
+    const allowed = category.match(/regularExpression: '\/\^\(([^)]+)\)\$\/'/)?.[1];
+    expect(optionKeys.length).toBeGreaterThan(0);
+    expect(allowed?.split("|")).toEqual(optionKeys);
+
+    const country = formYaml.slice(
+      formYaml.indexOf("identifier: country"),
+      formYaml.indexOf("identifier: email"),
+    );
+    expect(country).toContain("regularExpression: '/^[A-Z]{2}$/'");
+  });
+
+  it("interpolates only allowlisted fields into the email subject, in the YAML and every locale", () => {
+    const languageDir = join(
+      process.cwd(),
+      "packages/ma_lighting_theme/Resources/Private/Language/Form",
+    );
+    const subjects = [formYaml.match(/^\s*subject: '([^']*)'/m)?.[1]];
+    for (const file of ["locallang.xlf", "de.locallang.xlf"]) {
+      const unit = readFileSync(join(languageDir, file), "utf8").match(
+        /<trans-unit id="finisher\.EmailToReceiver\.subject">([\s\S]*?)<\/trans-unit>/,
+      )?.[1];
+      subjects.push(...[...(unit ?? "").matchAll(/<(?:source|target)>([^<]*)</g)].map((m) => m[1]));
+    }
+    expect(subjects).toHaveLength(4);
+    for (const subject of subjects) {
+      expect(subject).toBeDefined();
+      expect([...(subject ?? "").matchAll(/\{(\w+)\}/g)].map((m) => m[1])).toEqual(["category"]);
+    }
+  });
 });

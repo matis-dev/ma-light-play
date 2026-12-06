@@ -70,7 +70,7 @@ test.describe("Support request form", () => {
 
     await expect.poll(async () => (await findMails(request, token)).length).toBe(1);
     const mail = (await findMails(request, token))[0];
-    expect(mail?.Subject).toBe(`Support request: grandMA3 – ${token}`);
+    expect(mail?.Subject).toBe("Support request: grandMA3");
     expect(mail?.Attachments).toBe(1);
   });
 
@@ -193,6 +193,30 @@ test.describe("Support request form", () => {
     });
     await submit(page);
 
+    await expect(page.locator("[data-form-confirmation]")).toHaveCount(0);
+    expect(await findMails(request, token)).toEqual([]);
+  });
+
+  test("a forged category value is rejected server-side and sends no email", async ({
+    page,
+    request,
+  }) => {
+    const token = uniqueToken();
+    await page.goto("/support/request");
+    await fillValidRequest(page, token);
+    await page.locator('[data-field="category"] select').evaluate((select) => {
+      const option = (select as HTMLSelectElement).selectedOptions[0];
+      if (option) option.value = "forged subject text";
+    });
+    await submit(page);
+
+    await expect(page.locator('[data-field="category"] select')).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    await expect(page.locator('[data-field="category"] .vantage-field__error')).toHaveText(
+      "Choose one of the listed options.",
+    );
     await expect(page.locator("[data-form-confirmation]")).toHaveCount(0);
     expect(await findMails(request, token)).toEqual([]);
   });

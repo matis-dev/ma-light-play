@@ -312,8 +312,8 @@ $insertPage(['uid' => 112, 'pid' => 6, 'sorting' => 100, 'nav_hide' => 1, 'title
 
 // Strict EN-only page (no DE translation; verifies strict page translation mode on /de/)
 $insertPage(['uid' => 13, 'pid' => 1, 'sorting' => 800, 'nav_hide' => 1, 'title' => 'EN-Only Release Notice', 'slug' => '/en-only-notice', 'backend_layout' => 'pagets__legal', 'l18n_cfg' => 2]);
-// Hidden EN-only e2e fixture: a form whose upload folder never exists, proving uploads fail closed
-$insertPage(['uid' => 21, 'pid' => 1, 'sorting' => 900, 'nav_hide' => 1, 'title' => 'Upload Guard Fixture', 'slug' => '/e2e-upload-guard', 'backend_layout' => 'pagets__legal', 'l18n_cfg' => 2]);
+// Hidden EN-only e2e fixture: a form whose upload folder never exists, proving uploads fail closed (no_index keeps it out of sitemap.xml)
+$insertPage(['uid' => 21, 'pid' => 1, 'sorting' => 900, 'nav_hide' => 1, 'no_index' => 1, 'no_follow' => 1, 'title' => 'Upload Guard Fixture', 'slug' => '/e2e-upload-guard', 'backend_layout' => 'pagets__legal', 'l18n_cfg' => 2]);
 
 // FAL File Collections (uid=1 populated folder, uid=2 empty static collection)
 $conn->insert('sys_file_collection', [

@@ -73,7 +73,7 @@
         <source>Read the privacy policy</source>
       </trans-unit>
       <trans-unit id="finisher.EmailToReceiver.subject">
-        <source>Support request: {category} – {lastName}</source>
+        <source>Support request: {category}</source>
       </trans-unit>
       <trans-unit id="finisher.Confirmation.message">
         <source>Thank you. Your request was sent to MA Support. Central support answers Monday to Friday, 8:30–17:00. For emergencies during a show, call the 24/7 hotline.</source>
@@ -104,6 +104,9 @@
       </trans-unit>
       <trans-unit id="validation.error.1347992453">
         <source>This field is required. Please fill it in.</source>
+      </trans-unit>
+      <trans-unit id="validation.error.1221565130">
+        <source>Choose one of the listed options.</source>
       </trans-unit>
     </body>
   </file>

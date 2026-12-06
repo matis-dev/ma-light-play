@@ -25,7 +25,7 @@
       </trans-unit>
       <trans-unit id="element.softwareVersion.properties.label">
         <source>Software version</source>
-        <target>Software Version</target>
+        <target>Softwareversion</target>
       </trans-unit>
       <trans-unit id="element.serialNumber.properties.label">
         <source>Full serial number</source>
@@ -77,7 +77,7 @@
       </trans-unit>
       <trans-unit id="element.email.properties.label">
         <source>Email address</source>
-        <target>E-Mail Adresse</target>
+        <target>E-Mail-Adresse</target>
       </trans-unit>
       <trans-unit id="element.phone.properties.label">
         <source>Phone</source>
@@ -96,8 +96,8 @@
         <target>Datenschutzerklärung lesen</target>
       </trans-unit>
       <trans-unit id="finisher.EmailToReceiver.subject">
-        <source>Support request: {category} – {lastName}</source>
-        <target>Support-Anfrage: {category} – {lastName}</target>
+        <source>Support request: {category}</source>
+        <target>Support-Anfrage: {category}</target>
       </trans-unit>
       <trans-unit id="finisher.Confirmation.message">
         <source>Thank you. Your request was sent to MA Support. Central support answers Monday to Friday, 8:30–17:00. For emergencies during a show, call the 24/7 hotline.</source>
@@ -138,6 +138,10 @@
       <trans-unit id="validation.error.1347992453">
         <source>This field is required. Please fill it in.</source>
         <target>Dieses Feld ist ein Pflichtfeld. Bitte fülle es aus.</target>
+      </trans-unit>
+      <trans-unit id="validation.error.1221565130">
+        <source>Choose one of the listed options.</source>
+        <target>Wähle eine der aufgeführten Optionen.</target>
       </trans-unit>
     </body>
   </file>

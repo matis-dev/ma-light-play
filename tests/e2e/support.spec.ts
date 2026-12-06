@@ -75,6 +75,19 @@ test.describe("Support information architecture (EN & DE)", () => {
     expect(res?.status()).toBe(200);
     await expect(page.locator("h1")).toContainText("Downloads");
   });
+
+  test("the e2e upload-guard fixture page stays out of the XML sitemap", async ({ request }) => {
+    const index = await (await request.get("/?type=1533906435")).text();
+    const sitemapUrls = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) =>
+      (m[1] ?? "").replace(/&amp;/g, "&"),
+    );
+    expect(sitemapUrls.length).toBeGreaterThan(0);
+    const locs = (
+      await Promise.all(sitemapUrls.map(async (url) => (await request.get(url)).text()))
+    ).join("");
+    expect(locs).toContain("<loc>/support/request</loc>");
+    expect(locs).not.toContain("/e2e-upload-guard");
+  });
 });
 
 test.describe("Support rail-and-canvas template (EN & DE)", () => {
@@ -114,10 +127,6 @@ test.describe("Support rail-and-canvas template (EN & DE)", () => {
 
   test("keyboard Tab order reaches the hotline before the section menu", async ({ page }) => {
     await page.goto("/support");
-    await page
-      .locator("aside h1")
-      .focus()
-      .catch(() => undefined);
     await page.locator("aside a[href^='tel:']").focus();
     await page.keyboard.press("Tab");
     await expect(page.locator("aside nav a").first()).toBeFocused();

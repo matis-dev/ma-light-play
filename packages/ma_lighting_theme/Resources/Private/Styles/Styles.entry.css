@@ -145,6 +145,8 @@
     accent-color: var(--color-ma-red);
     scrollbar-color: var(--color-outline) var(--color-surface-container-lowest);
     scrollbar-width: auto;
+    /* Keeps a control that takes keyboard focus out from under the sticky header (4rem tall on desktop) */
+    scroll-padding-top: 5rem;
     background-color: var(--color-surface);
     color: var(--color-on-surface);
     font-family: var(--font-body);
@@ -262,7 +264,7 @@
   }
 }
 
-/* Support request form (EXT:form, theme partials in Resources/Private/Extensions/Form) — Vantage tokens only */
+/* Support request form (EXT:form, theme partials in Resources/Private/Extensions/Form) — colors, type, radii and gutters on Vantage tokens; control padding below the 4px gutter scale stays in rem */
 .vantage-form {
   display: flex;
   flex-direction: column;

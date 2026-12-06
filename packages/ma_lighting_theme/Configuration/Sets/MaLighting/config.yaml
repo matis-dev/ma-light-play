@@ -4,4 +4,5 @@ dependencies:
   - typo3/fluid-styled-content
   - typo3/seo-sitemap
   - georgringer/news
+  - typo3/form
   - malightingtheme/content-blocks-bundle

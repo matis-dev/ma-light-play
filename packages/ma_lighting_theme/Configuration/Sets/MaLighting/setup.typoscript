@@ -24,6 +24,10 @@ tt_content.malighting_downloads_collection {
     }
 }
 
+plugin.tx_form.settings.yamlConfigurations {
+    100 = EXT:ma_lighting_theme/Configuration/Form/FormSetup.yaml
+}
+
 plugin.tx_news {
     view {
         templateRootPaths {
@@ -105,6 +109,9 @@ page {
             pagets__legal = TEXT
             pagets__legal.value = Legal
 
+            pagets__support = TEXT
+            pagets__support.value = Support
+
             default = TEXT
             default.value = Startseite
         }
@@ -126,12 +133,16 @@ page {
 
         settings {
             homeUid = {$maLighting.pages.homeUid}
+            supportUid = {$maLighting.pages.supportUid}
+            contactUid = {$maLighting.pages.contactUid}
             company = {$maLighting.contact.company}
             address = {$maLighting.contact.address}
             addressDe = {$maLighting.contact.addressDe}
             phoneDisplay = {$maLighting.contact.phoneDisplay}
             phoneHref = {$maLighting.contact.phoneHref}
             email = {$maLighting.contact.email}
+            hotlineDisplay = {$maLighting.contact.hotlineDisplay}
+            hotlineHref = {$maLighting.contact.hotlineHref}
         }
 
         dataProcessing {
@@ -157,12 +168,26 @@ page {
                 levels = 1
                 as = legalNavigation
             }
+
+            40 = TYPO3\CMS\Frontend\DataProcessing\MenuProcessor
+            40 {
+                special = directory
+                special.value.data = leveluid:1
+                levels = 1
+                as = sectionNavigation
+            }
         }
     }
 }
 
 config {
     contentObjectExceptionHandler = 1
+    # Fail closed with a written message (e.g. mail server down while sending a support request); details go to var/log
+    contentObjectExceptionHandler.errorMessage = This section could not be completed. Please try again later or call the 24/7 hotline. (Error %s)
     headerComment = MA Lighting — Vantage Stage System (TYPO3 v13)
     spamProtectEmailAddresses = 0
 }
+
+[siteLanguage("languageId") == 1]
+    config.contentObjectExceptionHandler.errorMessage = Dieser Bereich konnte nicht abgeschlossen werden. Bitte versuche es später erneut oder ruf die 24/7-Hotline an. (Fehler %s)
+[END]

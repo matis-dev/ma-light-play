@@ -1,0 +1,30 @@
+# E2E fixture only (seeded on the hidden page /e2e-upload-guard): its upload folder never exists, so a submission
+# must be refused by RequirePrivateUploadFolder instead of falling back to the public 1:/user_upload/.
+identifier: upload-guard-fixture
+type: Form
+prototypeName: standard
+label: 'Upload guard fixture'
+renderingOptions:
+  submitButtonLabel: 'Send'
+finishers:
+  -
+    identifier: Confirmation
+    options:
+      message: 'Fixture accepted the upload.'
+renderables:
+  -
+    identifier: page-1
+    type: Page
+    label: 'Upload guard fixture'
+    renderables:
+      -
+        identifier: attachment
+        type: FileUpload
+        label: File
+        properties:
+          saveToFileMount: '2:/e2e-missing-folder/'
+          allowedMimeTypes:
+            - text/plain
+        validators:
+          - identifier: FileSize
+            options: { minimum: 0B, maximum: 1M }

@@ -1,0 +1,30 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:variable name="toneClass" value="text-on-surface-variant" />
+<f:if condition="{tone} == 'tertiary'"><f:variable name="toneClass" value="text-tertiary" /></f:if>
+<f:if condition="{tone} == 'amber'"><f:variable name="toneClass" value="text-stage-amber" /></f:if>
+<li class="border-b border-outline-variant">
+    <f:if condition="{link}">
+        <f:then>
+            <f:link.typolink parameter="{link}"
+                             class="group py-4 flex items-center justify-between gap-4 min-h-[48px] text-on-surface hover:text-primary transition-colors duration-[120ms] ease-state-change">
+                <span class="flex flex-col gap-0.5 min-w-0">
+                    <span class="font-title text-title-md text-on-surface group-hover:text-primary transition-colors duration-[120ms]">
+                        {title}
+                    </span>
+                    <f:if condition="{meta}">
+                        <span class="font-mono text-mono-md tabular-nums break-words {toneClass}">
+                            {meta}
+                        </span>
+                    </f:if>
+                </span>
+                <f:render partial="Page/Icon" arguments="{name: '{f:if(condition: icon, then: icon, else: \'arrow_forward\')}', class: 'w-4 h-4 text-on-surface-variant group-hover:text-primary shrink-0 transition-colors duration-[120ms]'}" />
+            </f:link.typolink>
+        </f:then>
+        <f:else>
+            <div class="py-4 flex items-center justify-between gap-4">
+                <span class="font-title text-title-md text-on-surface">{title}</span>
+            </div>
+        </f:else>
+    </f:if>
+</li>
+</html>

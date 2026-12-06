@@ -1,0 +1,18 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<!-- structure: link ledger (canvas row list) · divides: 1px outline-variant hairlines · type: Saira/Geologica/Reddit Mono -->
+<section class="flex flex-col gap-4 min-w-0">
+    <f:if condition="{data.header}">
+        <h2 class="font-headline text-headline-md text-on-surface text-balance">{data.header}</h2>
+    </f:if>
+    <f:if condition="{data.bodytext}">
+        <p class="font-body text-body-md text-on-surface-variant text-pretty max-w-prose">{data.bodytext}</p>
+    </f:if>
+    <f:if condition="{data.rows}">
+        <ul class="flex flex-col border-t border-outline-variant">
+            <f:for each="{data.rows}" as="row">
+                <f:render partial="Content/LedgerRow" arguments="{title: row.title, meta: row.meta, tone: row.accent_tone, link: row.link}" />
+            </f:for>
+        </ul>
+    </f:if>
+</section>
+</html>

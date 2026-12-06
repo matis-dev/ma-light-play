@@ -1,0 +1,75 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:formvh="http://typo3.org/ns/TYPO3/CMS/Form/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>One field shell for every element: label, control, description, error. The control is rendered here instead of via contentAs, so no unescaped output is needed and Fluid escaping stays on.</f:comment>
+<f:form.validationResults for="{element.rootForm.identifier}.{element.identifier}">
+    <f:variable name="invalid" value="{f:if(condition: validationResults.errors.0, then: 'true', else: 'false')}" />
+    <f:variable name="describedBy" value="{element.uniqueIdentifier}-error" />
+    <f:if condition="{element.properties.elementDescription}">
+        <f:variable name="describedBy" value="{element.uniqueIdentifier}-description {element.uniqueIdentifier}-error" />
+    </f:if>
+    <f:variable name="attributes" value="{formvh:translateElementProperty(element: element, property: 'fluidAdditionalAttributes')}" />
+
+    <div class="vantage-field" data-field="{element.identifier}">
+        <f:if condition="{element.type} == 'Checkbox'">
+            <f:then>
+                <div class="vantage-field__check">
+                    <f:form.checkbox property="{element.identifier}" id="{element.uniqueIdentifier}" class="vantage-checkbox"
+                                     value="{element.properties.value}" aria="{invalid: invalid, describedby: describedBy}"
+                                     additionalAttributes="{attributes}" />
+                    <label class="vantage-field__label" for="{element.uniqueIdentifier}">{formvh:translateElementProperty(element: element, property: 'label')}<f:if condition="{element.required}"> <span class="vantage-field__required" aria-hidden="true">*</span></f:if></label>
+                </div>
+                <f:if condition="{element.properties.privacyLinkPageUid}">
+                    <f:link.page pageUid="{element.properties.privacyLinkPageUid}" class="vantage-field__link">{formvh:translateElementProperty(element: element, property: 'privacyLinkLabel')}</f:link.page>
+                </f:if>
+            </f:then>
+            <f:else>
+                <label class="vantage-field__label" for="{element.uniqueIdentifier}">{formvh:translateElementProperty(element: element, property: 'label')}<f:if condition="{element.required}"> <span class="vantage-field__required" aria-hidden="true">*</span></f:if></label>
+                <f:switch expression="{element.type}">
+                    <f:case value="Textarea">
+                        <f:form.textarea property="{element.identifier}" id="{element.uniqueIdentifier}" class="vantage-input"
+                                         rows="{element.properties.rows}" aria="{invalid: invalid, describedby: describedBy}"
+                                         additionalAttributes="{attributes}" />
+                    </f:case>
+                    <f:case value="SingleSelect">
+                        <f:form.select property="{element.identifier}" id="{element.uniqueIdentifier}" class="vantage-input"
+                                       options="{formvh:translateElementProperty(element: element, property: 'options')}"
+                                       prependOptionLabel="{formvh:translateElementProperty(element: element, property: 'prependOptionLabel')}"
+                                       prependOptionValue=""
+                                       aria="{invalid: invalid, describedby: describedBy}" additionalAttributes="{attributes}" />
+                    </f:case>
+                    <f:case value="CountrySelect">
+                        <f:form.countrySelect property="{element.identifier}" id="{element.uniqueIdentifier}" class="vantage-input"
+                                              prependOptionLabel="{formvh:translateElementProperty(element: element, property: 'prependOptionLabel')}"
+                                              prependOptionValue="" sortByOptionLabel="true"
+                                              aria="{invalid: invalid, describedby: describedBy}" additionalAttributes="{attributes}" />
+                    </f:case>
+                    <f:case value="FileUpload">
+                        <formvh:form.uploadedResource property="{element.identifier}" as="resource" id="{element.uniqueIdentifier}"
+                                                      class="vantage-input vantage-input--file" accept="{element.properties.allowedMimeTypes}"
+                                                      aria="{invalid: invalid, describedby: describedBy}" additionalAttributes="{attributes}">
+                            <f:if condition="{resource}">
+                                <p class="vantage-field__description" id="{element.uniqueIdentifier}-preview">{resource.originalResource.originalFile.name}</p>
+                            </f:if>
+                        </formvh:form.uploadedResource>
+                    </f:case>
+                    <f:case value="Email">
+                        <f:form.textfield type="email" property="{element.identifier}" id="{element.uniqueIdentifier}" class="vantage-input"
+                                          aria="{invalid: invalid, describedby: describedBy}" additionalAttributes="{attributes}" />
+                    </f:case>
+                    <f:case value="Telephone">
+                        <f:form.textfield type="tel" property="{element.identifier}" id="{element.uniqueIdentifier}" class="vantage-input"
+                                          aria="{invalid: invalid, describedby: describedBy}" additionalAttributes="{attributes}" />
+                    </f:case>
+                    <f:defaultCase>
+                        <f:form.textfield property="{element.identifier}" id="{element.uniqueIdentifier}" class="vantage-input"
+                                          aria="{invalid: invalid, describedby: describedBy}" additionalAttributes="{attributes}" />
+                    </f:defaultCase>
+                </f:switch>
+                <f:if condition="{element.properties.elementDescription}">
+                    <p class="vantage-field__description" id="{element.uniqueIdentifier}-description">{formvh:translateElementProperty(element: element, property: 'elementDescription')}</p>
+                </f:if>
+            </f:else>
+        </f:if>
+        <p class="vantage-field__error" id="{element.uniqueIdentifier}-error"><f:for each="{validationResults.errors}" as="error" iteration="i">{formvh:translateElementError(element: element, error: error)}<f:if condition="{i.isLast}"><f:else> </f:else></f:if></f:for></p>
+    </div>
+</f:form.validationResults>
+</html>

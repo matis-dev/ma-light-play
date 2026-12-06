@@ -88,3 +88,23 @@ By: user (`design-architect`) · revisit if: MA University restructures its offi
 Why: Pairs dark slate `M` (`surface-container-highest`) inside the MA Red square with MA Red `A` inside the dark slate square as exact color inverses.
 Rejected: White letters on both squares; swapping tile backgrounds while keeping white letters.
 By: user (`rolling-history`) · revisit if: official MA Lighting vector SVG mark replaces the CSS tile mark.
+
+### 2026-12-06 — Swap Downloads for Support in the 5-link header; Downloads moves under Support and keeps `/downloads`
+Why: Support was missing entirely versus live `malighting.com`; swapping keeps the design system's single-level, max-5 header rule while Support's sub-pages (Online Manuals, Fixture Share, Downloads, Contact & Hotline, Support request) are reached through a section rail.
+Rejected: Support as a 6th header link (superseding the max-5 rule); live-style multi-tier dropdown menus.
+By: user (`planning-architect`) · revisit if: a sixth section becomes primary or the design system lifts the single-level navigation rule.
+
+### 2026-12-06 — Scope the first IA gap slice to the Support section plus Intellectual Property and Sitemap footer pages
+Why: Fastest close of the largest gap (Support absent) with the cheap footer legal gaps; Unternehmen, product archive, per-product downloads, MA University and News sub-pages stay for later slices.
+Rejected: Support + Unternehmen in one plan; the full live gap list in one plan.
+By: user (`planning-architect`) · revisit if: a later slice is approved.
+
+### 2026-12-06 — Mimic the live Support-Anfrage form (fields, file upload, honeypot, privacy consent) with the TYPO3 Form Framework
+Why: User asked to mirror what the live page offers; the live form collects category, software version, serial, request text, an attachment (pdf/txt/png/jpg/xml/tar.gz, zip/7z, max 15 MB), contact details, country, callback wish and privacy consent, guarded by a honeypot.
+Rejected: Phone/email-only contact page with no public form endpoint.
+By: user (`planning-architect`) · revisit if: support moves to an external ticket system or the demo must stay free of public POST endpoints.
+
+### 2026-12-06 — Accept no rate limit and no retention cleanup on Support form uploads for the local demo
+Why: Review finding on anonymous 15 MB uploads that accumulate in `var/form-uploads/support/`; at local-demo load it is a defense-in-depth gap, so it is recorded as an accepted risk in the profile instead of building rate limiting and a cleanup job now.
+Rejected: Rate limiting and a retention job in this slice.
+By: user (`code-review-architect` fix batch) · revisit if: before first deploy (`deployment-architect`).

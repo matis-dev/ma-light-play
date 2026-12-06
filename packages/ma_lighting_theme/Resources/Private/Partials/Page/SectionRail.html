@@ -1,0 +1,57 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<aside class="lg:col-span-4 lg:sticky lg:top-24 flex flex-col gap-gutter-lg p-6 rounded-md bg-surface-container-low border border-outline-variant">
+    <div class="flex flex-col gap-2">
+        <f:if condition="{kicker}">
+            <span class="font-mono text-mono-md text-tertiary">{kicker}</span>
+        </f:if>
+        <h1 class="font-headline text-headline-lg-mobile md:text-headline-md text-on-surface text-balance">
+            {title}
+        </h1>
+    </div>
+
+    <f:if condition="{showHotline}">
+        <div class="flex flex-col gap-1 border-t border-outline-variant pt-4">
+            <a href="tel:{settings.hotlineHref}" class="group flex flex-col gap-1 w-fit min-h-[44px] justify-center">
+                <span class="font-label text-label-sm text-on-surface-variant group-hover:text-on-surface">
+                    <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:support.hotline.label" />
+                </span>
+                <span class="font-mono text-mono-md text-stage-amber tabular-nums">{settings.hotlineDisplay}</span>
+            </a>
+            <span class="font-label text-label-sm text-on-surface-variant">
+                <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:support.hotline.note" />
+                <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:support.hours" />
+            </span>
+        </div>
+    </f:if>
+
+    <f:if condition="{navigation}">
+        <nav aria-label="{navLabel}" class="flex flex-col border-t border-outline-variant pt-4 gap-2">
+            <f:if condition="{overviewUid}">
+                <a href="{f:uri.page(pageUid: overviewUid)}"
+                   {f:if(condition: '{currentUid} == {overviewUid}', then: 'aria-current="page"')}
+                   class="py-1.5 font-label text-label-lg whitespace-nowrap transition-colors duration-[120ms] {f:if(condition: '{currentUid} == {overviewUid}', then: 'text-primary', else: 'text-on-surface-variant hover:text-on-surface')}">
+                    <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:support.overview" />
+                </a>
+            </f:if>
+            <f:for each="{navigation}" as="item">
+                <a href="{item.link}"
+                   {f:if(condition: item.current, then: 'aria-current="page"')}
+                   class="py-1.5 font-label text-label-lg whitespace-nowrap transition-colors duration-[120ms] {f:if(condition: item.current, then: 'text-primary', else: 'text-on-surface-variant hover:text-on-surface')}">
+                    {item.title}
+                </a>
+            </f:for>
+        </nav>
+    </f:if>
+
+    <f:if condition="{showHotline}">
+        <f:else>
+            <div class="pt-4 border-t border-outline-variant flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface">{settings.company}</span>
+                <a href="mailto:{settings.email}" class="font-mono text-mono-md text-on-surface-variant hover:text-on-surface">
+                    {settings.email}
+                </a>
+            </div>
+        </f:else>
+    </f:if>
+</aside>
+</html>

@@ -1,0 +1,16 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+<f:section name="Main">
+    <!-- structure: rail-and-canvas · mode: Operate · palette: obsidian + Stage Amber hotline, MA Red submit only · type: Saira/Geologica/Reddit Mono · signature: pinned 24/7 hotline -->
+    <section class="bg-surface py-10 md:py-section">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+            <f:render partial="Page/SectionRail"
+                      arguments="{title: data.title, navigation: sectionNavigation, navLabel: '{f:translate(key: \'LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:support.sectionNav\')}', overviewUid: settings.supportUid, currentUid: data.uid, showHotline: 1, settings: settings}" />
+
+            <div class="lg:col-span-8 min-w-0 flex flex-col gap-gutter-xl">
+                <f:cObject typoscriptObjectPath="lib.dynamicContent" data="{colPos: 0}" />
+            </div>
+        </div>
+    </section>
+</f:section>
+</html>

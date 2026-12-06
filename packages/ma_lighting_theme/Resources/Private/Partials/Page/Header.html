@@ -27,10 +27,10 @@
         <!-- Desktop Language Switcher & Contact Action -->
         <div class="hidden md:flex items-center gap-gutter-md shrink-0">
             <f:render partial="Page/LanguageSwitcher" arguments="{languageNavigation: languageNavigation}" />
-            <a href="#kontakt"
+            <f:link.page pageUid="{settings.contactUid}"
                class="inline-flex items-center justify-center px-5 py-2.5 rounded-sm bg-ma-red text-on-ma-red font-label text-label-lg whitespace-nowrap transition-colors duration-[120ms] ease-state-change hover:bg-primary-container/90">
                 <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:header.contact" />
-            </a>
+            </f:link.page>
         </div>
 
         <!-- Mobile Menu Toggle -->
@@ -64,10 +64,10 @@
         </f:for>
         <div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-gutter-md">
             <f:render partial="Page/LanguageSwitcher" arguments="{languageNavigation: languageNavigation}" />
-            <a href="#kontakt"
+            <f:link.page pageUid="{settings.contactUid}"
                class="inline-flex items-center justify-center px-4 py-2 rounded-sm bg-ma-red text-on-ma-red font-label text-label-lg whitespace-nowrap">
                 <f:translate key="LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:header.contact" />
-            </a>
+            </f:link.page>
         </div>
     </nav>
 </header>

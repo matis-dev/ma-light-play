@@ -1,0 +1,26 @@
+persistenceManager:
+  allowedExtensionPaths:
+    100: 'EXT:ma_lighting_theme/Resources/Private/Forms/'
+
+prototypes:
+  standard:
+    formElementsDefinition:
+      Form:
+        renderingOptions:
+          translation:
+            translationFiles:
+              100: 'EXT:ma_lighting_theme/Resources/Private/Language/Form/locallang.xlf'
+          templateRootPaths:
+            100: 'EXT:ma_lighting_theme/Resources/Private/Extensions/Form/Templates/'
+          partialRootPaths:
+            100: 'EXT:ma_lighting_theme/Resources/Private/Extensions/Form/Partials/'
+    validatorsDefinition:
+      # Stateless honeypot check: core's rotating honeypot name lives in an anonymous session that is not
+      # persisted on a plain GET, so a bot's first POST would pass. A fixed Honeypot field + Empty closes that gap.
+      Empty:
+        implementationClassName: TYPO3\CMS\Form\Mvc\Validation\EmptyValidator
+    finishersDefinition:
+      Confirmation:
+        options:
+          templateRootPaths:
+            100: 'EXT:ma_lighting_theme/Resources/Private/Extensions/Form/Templates/Finishers/Confirmation/'

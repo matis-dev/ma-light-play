@@ -36,3 +36,8 @@ declare const process: {
   env: Record<string, string | undefined>;
   exitCode?: number;
 };
+
+declare const Buffer: {
+  from(data: string): Uint8Array;
+  alloc(size: number, fill?: string): Uint8Array;
+};

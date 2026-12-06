@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.0">
+  <file source-language="en" target-language="de" datatype="plaintext" original="messages" date="2026-12-06T00:00:00Z">
+    <header/>
+    <body>
+      <trans-unit id="element.support-request.renderingOptions.submitButtonLabel">
+        <source>Send request</source>
+        <target>Anfrage senden</target>
+      </trans-unit>
+      <trans-unit id="element.page-1.properties.label">
+        <source>Support request</source>
+        <target>Support-Anfrage</target>
+      </trans-unit>
+      <trans-unit id="element.category.properties.label">
+        <source>Category</source>
+        <target>Kategorie</target>
+      </trans-unit>
+      <trans-unit id="element.category.properties.prependOptionLabel">
+        <source>Please choose…</source>
+        <target>Bitte wählen…</target>
+      </trans-unit>
+      <trans-unit id="element.category.properties.options.other">
+        <source>Other</source>
+        <target>Sonstige</target>
+      </trans-unit>
+      <trans-unit id="element.softwareVersion.properties.label">
+        <source>Software version</source>
+        <target>Software Version</target>
+      </trans-unit>
+      <trans-unit id="element.serialNumber.properties.label">
+        <source>Full serial number</source>
+        <target>Vollständige Seriennummer</target>
+      </trans-unit>
+      <trans-unit id="element.message.properties.label">
+        <source>Your request</source>
+        <target>Deine Anfrage</target>
+      </trans-unit>
+      <trans-unit id="element.attachment.properties.label">
+        <source>File</source>
+        <target>Datei</target>
+      </trans-unit>
+      <trans-unit id="element.attachment.properties.elementDescription">
+        <source>Allowed: pdf, txt, png, jpg, xml, tar.gz. For several files upload one zip or 7z archive. Maximum 15 MB.</source>
+        <target>Erlaubt: pdf, txt, png, jpg, xml, tar.gz. Für mehrere Dateien bitte ein zip- oder 7z-Archiv hochladen. Maximal 15 MB.</target>
+      </trans-unit>
+      <trans-unit id="element.lastName.properties.label">
+        <source>Last name</source>
+        <target>Nachname</target>
+      </trans-unit>
+      <trans-unit id="element.firstName.properties.label">
+        <source>First name</source>
+        <target>Vorname</target>
+      </trans-unit>
+      <trans-unit id="element.customerNumber.properties.label">
+        <source>Customer number (if available)</source>
+        <target>Kundennummer (falls vorhanden)</target>
+      </trans-unit>
+      <trans-unit id="element.company.properties.label">
+        <source>Company</source>
+        <target>Firma</target>
+      </trans-unit>
+      <trans-unit id="element.street.properties.label">
+        <source>Street and number</source>
+        <target>Straße, Nr.</target>
+      </trans-unit>
+      <trans-unit id="element.postalCity.properties.label">
+        <source>Postcode | City</source>
+        <target>PLZ | Ort</target>
+      </trans-unit>
+      <trans-unit id="element.country.properties.label">
+        <source>Country</source>
+        <target>Land</target>
+      </trans-unit>
+      <trans-unit id="element.country.properties.prependOptionLabel">
+        <source>Please choose…</source>
+        <target>Bitte wählen…</target>
+      </trans-unit>
+      <trans-unit id="element.email.properties.label">
+        <source>Email address</source>
+        <target>E-Mail Adresse</target>
+      </trans-unit>
+      <trans-unit id="element.phone.properties.label">
+        <source>Phone</source>
+        <target>Telefon</target>
+      </trans-unit>
+      <trans-unit id="element.callback.properties.label">
+        <source>Please call me back</source>
+        <target>Bitte ruft mich zurück</target>
+      </trans-unit>
+      <trans-unit id="element.privacy.properties.label">
+        <source>I agree to the privacy policy.</source>
+        <target>Ich stimme der Datenschutzerklärung zu.</target>
+      </trans-unit>
+      <trans-unit id="element.privacy.properties.privacyLinkLabel">
+        <source>Read the privacy policy</source>
+        <target>Datenschutzerklärung lesen</target>
+      </trans-unit>
+      <trans-unit id="finisher.EmailToReceiver.subject">
+        <source>Support request: {category} – {lastName}</source>
+        <target>Support-Anfrage: {category} – {lastName}</target>
+      </trans-unit>
+      <trans-unit id="finisher.Confirmation.message">
+        <source>Thank you. Your request was sent to MA Support. Central support answers Monday to Friday, 8:30–17:00. For emergencies during a show, call the 24/7 hotline.</source>
+        <target>Danke. Deine Anfrage wurde an den MA Support gesendet. Der zentrale Support antwortet Montag bis Freitag, 8:30–17:00 Uhr. Bei Notfällen während einer Show ruf die 24/7-Hotline an.</target>
+      </trans-unit>
+      <trans-unit id="validation.error.1221560910">
+        <source>This field is required. Please fill it in.</source>
+        <target>Dieses Feld ist ein Pflichtfeld. Bitte fülle es aus.</target>
+      </trans-unit>
+      <trans-unit id="validation.error.1221559976">
+        <source>Enter a valid email address, for example name@example.com.</source>
+        <target>Gib eine gültige E-Mail-Adresse ein, zum Beispiel name@example.com.</target>
+      </trans-unit>
+      <trans-unit id="validation.error.1238108069">
+        <source>Shorten this text to at most %s characters.</source>
+        <target>Kürze diesen Text auf höchstens %s Zeichen.</target>
+      </trans-unit>
+      <trans-unit id="validation.error.1471708998">
+        <source>The file type "%s" is not allowed. Upload pdf, txt, png, jpg, xml, tar.gz, zip, or 7z.</source>
+        <target>Der Dateityp "%s" ist nicht erlaubt. Lade pdf, txt, png, jpg, xml, tar.gz, zip oder 7z hoch.</target>
+      </trans-unit>
+      <trans-unit id="validation.error.1613126216">
+        <source>The file extension "%s" does not match the file content. Rename the file or upload a zip archive.</source>
+        <target>Die Dateiendung "%s" passt nicht zum Dateiinhalt. Benenne die Datei um oder lade ein zip-Archiv hoch.</target>
+      </trans-unit>
+      <trans-unit id="validation.error.1505305753">
+        <source>The file is larger than %s. Compress it into a zip or 7z archive and try again.</source>
+        <target>Die Datei ist größer als %s. Komprimiere sie als zip- oder 7z-Archiv und versuche es erneut.</target>
+      </trans-unit>
+      <trans-unit id="validation.error.1221560718">
+        <source>This field is required. Please fill it in.</source>
+        <target>Dieses Feld ist ein Pflichtfeld. Bitte fülle es aus.</target>
+      </trans-unit>
+      <trans-unit id="validation.error.1347992400">
+        <source>This field is required. Please fill it in.</source>
+        <target>Dieses Feld ist ein Pflichtfeld. Bitte fülle es aus.</target>
+      </trans-unit>
+      <trans-unit id="validation.error.1347992453">
+        <source>This field is required. Please fill it in.</source>
+        <target>Dieses Feld ist ein Pflichtfeld. Bitte fülle es aus.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

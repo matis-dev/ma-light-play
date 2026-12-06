@@ -34,6 +34,12 @@ $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['vite_asset_collector'] = [
     'defaultManifest' => 'EXT:ma_lighting_theme/Resources/Public/Vite/.vite/manifest.json',
 ];
 
+if ($smtpServer = getenv('TYPO3_MAIL_SMTP_SERVER')) {
+    $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport'] = 'smtp';
+    $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_smtp_server'] = $smtpServer;
+    $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_smtp_encrypt'] = false;
+}
+
 // Fail closed: keep errors hidden outside explicit Development context
 $context = getenv('TYPO3_CONTEXT') ?: 'Production';
 $isDev = str_starts_with($context, 'Development');

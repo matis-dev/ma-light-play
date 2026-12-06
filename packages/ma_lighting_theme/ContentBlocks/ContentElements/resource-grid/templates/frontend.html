@@ -28,31 +28,7 @@
             <f:if condition="{data.cards}">
                 <ul class="flex flex-col border-t border-outline-variant">
                     <f:for each="{data.cards}" as="card">
-                        <li class="border-b border-outline-variant">
-                            <f:if condition="{card.cta_link}">
-                                <f:then>
-                                    <f:link.typolink parameter="{card.cta_link}"
-                                                     class="group py-4 flex items-center justify-between gap-4 min-h-[48px] text-on-surface hover:text-primary transition-colors duration-[120ms] ease-state-change">
-                                        <span class="flex flex-col gap-0.5 min-w-0">
-                                            <span class="font-title text-title-md text-on-surface group-hover:text-primary transition-colors duration-[120ms]">
-                                                {card.title}
-                                            </span>
-                                            <f:if condition="{card.subtitle}">
-                                                <span class="font-mono text-mono-md tabular-nums {f:if(condition: '{card.accent_tone} == \'tertiary\'', then: 'text-tertiary', else: '{f:if(condition: \'{card.accent_tone} == \\\'amber\\\'\', then: \'text-stage-amber\', else: \'text-on-surface-variant\')}')}">
-                                                    {card.subtitle}
-                                                </span>
-                                            </f:if>
-                                        </span>
-                                        <f:render partial="Page/Icon" arguments="{name: '{f:if(condition: card.icon, then: card.icon, else: \'arrow_forward\')}', class: 'w-4 h-4 text-on-surface-variant group-hover:text-primary shrink-0 transition-colors duration-[120ms]'}" />
-                                    </f:link.typolink>
-                                </f:then>
-                                <f:else>
-                                    <div class="py-4 flex items-center justify-between gap-4">
-                                        <span class="font-title text-title-md text-on-surface">{card.title}</span>
-                                    </div>
-                                </f:else>
-                            </f:if>
-                        </li>
+                        <f:render partial="Content/LedgerRow" arguments="{title: card.title, meta: card.subtitle, tone: card.accent_tone, link: card.cta_link, icon: card.icon}" />
                     </f:for>
                 </ul>
             </f:if>

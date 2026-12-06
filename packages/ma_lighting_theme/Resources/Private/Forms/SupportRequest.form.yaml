@@ -1,0 +1,202 @@
+# Mirrors the live malighting.com Support-Anfrage form. Labels live in Resources/Private/Language/Form/*.xlf.
+identifier: support-request
+type: Form
+prototypeName: standard
+label: 'Support request'
+renderingOptions:
+  submitButtonLabel: 'Send request'
+finishers:
+  -
+    identifier: EmailToReceiver
+    options:
+      subject: 'Support request: {category} – {lastName}'
+      # RFC 2606 placeholder: never a real inbox. Production sets the recipient via the plugin's finisher override.
+      recipients:
+        support@example.com: 'MA Support'
+      senderAddress: noreply@example.com
+      senderName: 'MA Lighting website'
+      replyToRecipients:
+        '{email}': '{firstName} {lastName}'
+      attachUploads: true
+      addHtmlPart: true
+  -
+    identifier: Confirmation
+    options:
+      message: 'Thank you. Your request was sent to MA Support.'
+renderables:
+  -
+    identifier: page-1
+    type: Page
+    label: 'Support request'
+    renderables:
+      -
+        identifier: category
+        type: SingleSelect
+        label: Category
+        properties:
+          fluidAdditionalAttributes: { required: required }
+          prependOptionLabel: 'Please choose…'
+          options:
+            grandMA3: grandMA3
+            grandMA2: grandMA2
+            grandMA1: grandMA1
+            dot2: dot2
+            ma-network-switch: 'MA Network Switch'
+            ma-dimming: 'MA Dimming'
+            other: Other
+        validators:
+          - identifier: NotEmpty
+      -
+        identifier: softwareVersion
+        type: Text
+        label: 'Software version'
+        properties:
+          fluidAdditionalAttributes: { required: required }
+        validators:
+          - identifier: NotEmpty
+          - identifier: StringLength
+            options: { minimum: 0, maximum: 100 }
+      -
+        identifier: serialNumber
+        type: Text
+        label: 'Full serial number'
+        validators:
+          - identifier: StringLength
+            options: { minimum: 0, maximum: 100 }
+      -
+        identifier: message
+        type: Textarea
+        label: 'Your request'
+        properties:
+          fluidAdditionalAttributes: { required: required }
+          rows: 8
+        validators:
+          - identifier: NotEmpty
+          - identifier: StringLength
+            options: { minimum: 0, maximum: 5000 }
+      -
+        identifier: attachment
+        type: FileUpload
+        label: File
+        properties:
+          elementDescription: 'Allowed: pdf, txt, png, jpg, xml, tar.gz. For several files upload one zip or 7z archive. Maximum 15 MB.'
+          # Storage uid 2 lives outside public/ (var/form-uploads/), created by scripts/seed-data.php. If the folder is
+          # missing, core would fall back to the public 1:/user_upload/; Classes/Form/RequirePrivateUploadFolder refuses instead.
+          saveToFileMount: '2:/support/'
+          allowedMimeTypes:
+            - application/pdf
+            - text/plain
+            - image/png
+            - image/jpeg
+            - application/xml
+            - text/xml
+            - application/gzip
+            - application/x-gzip
+            - application/zip
+            - application/x-zip-compressed
+            - application/x-7z-compressed
+        validators:
+          - identifier: FileSize
+            options: { minimum: 0B, maximum: 15M }
+      -
+        identifier: lastName
+        type: Text
+        label: 'Last name'
+        properties:
+          fluidAdditionalAttributes: { required: required, autocomplete: family-name }
+        validators:
+          - identifier: NotEmpty
+          - identifier: StringLength
+            options: { minimum: 0, maximum: 200 }
+      -
+        identifier: firstName
+        type: Text
+        label: 'First name'
+        properties:
+          fluidAdditionalAttributes: { required: required, autocomplete: given-name }
+        validators:
+          - identifier: NotEmpty
+          - identifier: StringLength
+            options: { minimum: 0, maximum: 200 }
+      -
+        identifier: customerNumber
+        type: Text
+        label: 'Customer number (if available)'
+        validators:
+          - identifier: StringLength
+            options: { minimum: 0, maximum: 100 }
+      -
+        identifier: company
+        type: Text
+        label: Company
+        properties:
+          fluidAdditionalAttributes: { autocomplete: organization }
+        validators:
+          - identifier: StringLength
+            options: { minimum: 0, maximum: 200 }
+      -
+        identifier: website
+        type: Honeypot
+        label: 'Leave this field empty'
+        validators:
+          - identifier: Empty
+      -
+        identifier: street
+        type: Text
+        label: 'Street and number'
+        properties:
+          fluidAdditionalAttributes: { autocomplete: address-line1 }
+        validators:
+          - identifier: StringLength
+            options: { minimum: 0, maximum: 200 }
+      -
+        identifier: postalCity
+        type: Text
+        label: 'Postcode | City'
+        validators:
+          - identifier: StringLength
+            options: { minimum: 0, maximum: 200 }
+      -
+        identifier: country
+        type: CountrySelect
+        label: Country
+        properties:
+          prependOptionLabel: 'Please choose…'
+          fluidAdditionalAttributes: { required: required, autocomplete: country }
+        validators:
+          - identifier: NotEmpty
+      -
+        identifier: email
+        type: Email
+        label: 'Email address'
+        properties:
+          fluidAdditionalAttributes: { required: required, autocomplete: email }
+        validators:
+          - identifier: NotEmpty
+          - identifier: EmailAddress
+      -
+        identifier: phone
+        type: Telephone
+        label: Phone
+        properties:
+          fluidAdditionalAttributes: { autocomplete: tel }
+        validators:
+          - identifier: StringLength
+            options: { minimum: 0, maximum: 50 }
+      -
+        identifier: callback
+        type: Checkbox
+        label: 'Please call me back'
+        properties:
+          value: 1
+      -
+        identifier: privacy
+        type: Checkbox
+        label: 'I agree to the privacy policy.'
+        properties:
+          fluidAdditionalAttributes: { required: required }
+          value: 1
+          privacyLinkPageUid: 9
+          privacyLinkLabel: 'Read the privacy policy'
+        validators:
+          - identifier: NotEmpty

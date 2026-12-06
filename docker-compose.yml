@@ -21,9 +21,12 @@ services:
       TYPO3_INSTALL_TOOL_PASSWORD: ${TYPO3_INSTALL_TOOL_PASSWORD}
       TYPO3_VITE_DEV_SERVER: ${TYPO3_VITE_DEV_SERVER:-0}
       TYPO3_VITE_DEV_ORIGIN: ${TYPO3_VITE_DEV_ORIGIN:-http://localhost:5173}
+      TYPO3_MAIL_SMTP_SERVER: ${TYPO3_MAIL_SMTP_SERVER-mailpit:1025}
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
@@ -45,6 +48,12 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+
+  # Local mail catcher: every TYPO3 mail lands here, nothing leaves the machine
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
 
 volumes:
   db_data:

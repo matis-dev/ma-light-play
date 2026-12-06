@@ -1,0 +1,16 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:formvh="http://typo3.org/ns/TYPO3/CMS/Form/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>Core wraps one submit button in an unlabelled nav + role=toolbar; a plain action row is the honest semantics.</f:comment>
+<div class="vantage-form__actions">
+    <f:if condition="{form.previousEnabledPage}">
+        <f:form.button property="__currentPage" value="{form.previousEnabledPage.index}" formnovalidate="formnovalidate" class="vantage-button vantage-button--secondary">{formvh:translateElementProperty(element: form.currentPage, renderingOptionProperty: 'previousButtonLabel')}</f:form.button>
+    </f:if>
+    <f:if condition="{form.nextEnabledPage}">
+        <f:then>
+            <f:form.button property="__currentPage" value="{form.nextEnabledPage.index}" class="vantage-button">{formvh:translateElementProperty(element: form.currentPage, renderingOptionProperty: 'nextButtonLabel')}</f:form.button>
+        </f:then>
+        <f:else>
+            <f:form.button property="__currentPage" value="{form.pages -> f:count()}" class="vantage-button">{formvh:translateElementProperty(element: form, renderingOptionProperty: 'submitButtonLabel')}</f:form.button>
+        </f:else>
+    </f:if>
+</div>
+</html>

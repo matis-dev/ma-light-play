@@ -29,6 +29,16 @@ settings:
     type: int
     default: 0
     category: maLighting.pages
+  maLighting.pages.supportUid:
+    label: 'Support Section Root Page UID'
+    type: int
+    default: 0
+    category: maLighting.pages
+  maLighting.pages.contactUid:
+    label: 'Contact & Hotline Page UID (header contact action)'
+    type: int
+    default: 0
+    category: maLighting.pages
   maLighting.contact.company:
     label: 'Company Name'
     type: string
@@ -58,4 +68,14 @@ settings:
     label: 'Direct Email'
     type: string
     default: 'sales@malighting.com'
+    category: maLighting.contact
+  maLighting.contact.hotlineDisplay:
+    label: '24/7 Emergency Hotline (Display)'
+    type: string
+    default: '+49 5251 68 88 65 99'
+    category: maLighting.contact
+  maLighting.contact.hotlineHref:
+    label: '24/7 Emergency Hotline (tel: URI)'
+    type: string
+    default: '+49525168886599'
     category: maLighting.contact

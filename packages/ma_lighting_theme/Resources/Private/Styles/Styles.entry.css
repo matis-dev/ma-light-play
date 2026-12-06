@@ -261,3 +261,190 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Support request form (EXT:form, theme partials in Resources/Private/Extensions/Form) — Vantage tokens only */
+.vantage-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-gutter-lg);
+  max-width: 44rem;
+}
+
+.vantage-form__note,
+.vantage-field__description {
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-label);
+  font-size: var(--text-label-sm);
+  line-height: var(--text-label-sm--line-height);
+}
+
+.vantage-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.vantage-field__label {
+  color: var(--color-on-surface);
+  font-family: var(--font-label);
+  font-size: var(--text-label-lg);
+  line-height: var(--text-label-lg--line-height);
+}
+
+.vantage-field__required {
+  color: var(--color-primary);
+}
+
+.vantage-input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  line-height: var(--text-body-md--line-height);
+  transition: border-color 120ms;
+}
+
+.vantage-input:hover {
+  border-color: var(--color-on-surface-variant);
+}
+
+.vantage-input:focus-visible,
+.vantage-checkbox:focus-visible {
+  outline: 2px solid var(--color-on-surface);
+  outline-offset: 2px;
+}
+
+.vantage-input[aria-invalid="true"],
+.vantage-checkbox[aria-invalid="true"] {
+  border-color: var(--color-error);
+  outline-color: var(--color-error);
+}
+
+.vantage-input--file {
+  padding: 0.5rem;
+}
+
+.vantage-input--file::file-selector-button {
+  margin-inline-end: 0.75rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-container-high);
+  color: var(--color-on-surface);
+  font-family: var(--font-label);
+  cursor: pointer;
+}
+
+.vantage-field__check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.vantage-checkbox {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.0625rem;
+}
+
+.vantage-field__link {
+  width: fit-content;
+  padding-inline-start: 2.25rem;
+  color: var(--color-primary);
+  font-family: var(--font-label);
+  font-size: var(--text-label-lg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vantage-field__error {
+  color: var(--color-error);
+  font-family: var(--font-label);
+  font-size: var(--text-label-sm);
+  line-height: var(--text-label-sm--line-height);
+}
+
+.vantage-field__error:empty {
+  display: none;
+}
+
+.vantage-form__summary,
+.vantage-form__confirmation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-container-low);
+}
+
+.vantage-form__summary {
+  border-color: var(--color-error);
+}
+
+.vantage-form__summary-title {
+  color: var(--color-on-surface);
+  font-family: var(--font-headline);
+  font-size: var(--text-title-lg);
+  line-height: var(--text-title-lg--line-height);
+}
+
+.vantage-form__summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding-inline-start: 1.25rem;
+  list-style-type: disc;
+  color: var(--color-error);
+}
+
+.vantage-form__summary-list a {
+  color: var(--color-on-surface);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vantage-form__confirmation p {
+  color: var(--color-on-surface-variant);
+}
+
+.vantage-form__actions {
+  display: flex;
+  gap: var(--spacing-gutter-md);
+}
+
+.vantage-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.625rem 1.5rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-ma-red);
+  color: var(--color-on-ma-red);
+  font-family: var(--font-label);
+  font-size: var(--text-label-lg);
+  cursor: pointer;
+  transition: background-color 120ms;
+}
+
+.vantage-button:hover {
+  background-color: color-mix(in oklab, var(--color-ma-red) 90%, var(--color-on-ma-red));
+}
+
+.vantage-button--secondary {
+  border: 1px solid var(--color-outline);
+  background-color: transparent;
+  color: var(--color-on-surface);
+}
+
+.vantage-button--secondary:hover {
+  background-color: var(--color-surface-container-high);
+}

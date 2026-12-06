@@ -20,7 +20,7 @@
 | `<build>` | `pnpm build` | Vite production bundle + manifest at `packages/ma_lighting_theme/Resources/Public/Vite/.vite/manifest.json` |
 | `<e2e>` | `pnpm test:e2e` | Playwright desktop (`1280×900`) & mobile (`375×812`) against `http://localhost:8080` |
 | `<visual>` | `n-a` | No golden screenshot baselines committed yet |
-| `<a11y>` | `pnpm exec playwright test tests/e2e/a11y.spec.ts` | `@axe-core/playwright` (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`) across all 5 templates in EN & DE |
+| `<a11y>` | `pnpm exec playwright test tests/e2e/a11y.spec.ts` | `@axe-core/playwright` (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`) across all 6 templates in EN & DE plus the support form error state |
 | `<audit>` | `pnpm audit --prod && docker compose exec -T -u www-data web composer audit` | Frontend + PHP dependency advisories |
 | `<run>` | `docker compose up -d && bash scripts/seed-typo3.sh` | Serves EN at `http://localhost:8080/` and DE at `http://localhost:8080/de/` |
 
@@ -57,12 +57,12 @@
   source:    docs/ma_lighting_design_system.md
   */
   ```
-- **Structure family in use:** `split-column` (Startseite), `spec-sheet` (ProductDetail), `table-with-inspector` (Downloads), `broadsheet` (News), `document-with-sticky-rail` (Legal)
+- **Structure family in use:** `split-column` (Startseite), `spec-sheet` (ProductDetail), `table-with-inspector` (Downloads), `broadsheet` (News), `document-with-sticky-rail` (Legal), `rail-and-canvas` (Support, pinned 24/7 hotline)
 - **Palette:** `MA Red (#D91B1B) · dark stage (#101419 surface stepping to #262A30) · telemetry #A2C9FF and #F5A623`
 - **Type pairing:** `Saira / Geologica / Reddit Mono · authoritative technical`
 - **Signature-moment convention:** `Interactive grandMA3 four-console system comparator with tabular hardware telemetry`
 - **Design tokens live in:** `packages/ma_lighting_theme/Resources/Private/Styles/Styles.entry.css` (mapped 1:1 from `docs/ma_lighting_design_system.md`)
-- **Component vocabulary:** Fluid partials (`Partials/Page/{Header,Footer,LanguageSwitcher,Icon}.html`) + Content Blocks (`hero`, `console-comparator`, `network-specs`, `resource-grid`, `product-specs`, `downloads-collection`)
+- **Component vocabulary:** Fluid partials (`Partials/Page/{Header,Footer,LanguageSwitcher,Icon,SectionRail}.html`, `Partials/Content/LedgerRow.html`) + Content Blocks (`hero`, `console-comparator`, `network-specs`, `resource-grid`, `product-specs`, `downloads-collection`, `link-ledger`)
 - **Themes shipped:** `dark`
 - **Default visitor mode:** `Persuade` (Startseite, ProductDetail) / `Operate` (Comparator, Downloads) / `Read` (News, Legal)
 - **Refuses:** `tracked all-caps eyebrows, decorative 01/02/03 numbers, border-l-4 accent stripes, nested cards, glassmorphism/drop shadows, multi-tier dropdown navigation`
@@ -70,13 +70,13 @@
 ## Security
 
 - **Auth model:** `TYPO3 Backend authentication (admin/editor); public frontend requires no login in v1`
-- **Authorization enforced at:** `TYPO3 Core backend/page access controls; no custom public POST endpoints in v1 (Kontakt uses tel:/mailto:)`
+- **Authorization enforced at:** `TYPO3 Core backend/page access controls; one public POST endpoint: the Support request form (typo3/cms-form, anonymous, no frontend login). Contact links elsewhere stay tel:/mailto:`
 - **Ownership check helper:** `n-a — no frontend user accounts in v1`
 - **Secrets come from:** `local gitignored .env copied from .env.example; never committed`
-- **Untrusted input enters at:** `TYPO3 Backend editor content rendered in Fluid (auto-escaped + RTE parseFunc, zero f:format.raw), ext:news route enhancers, FAL file downloads`
+- **Untrusted input enters at:** `TYPO3 Backend editor content rendered in Fluid (auto-escaped + RTE parseFunc, zero f:format.raw), ext:news route enhancers, FAL file downloads, Support request form POST + file upload (Resources/Private/Forms/SupportRequest.form.yaml: server-side validators, MIME allow-list, 15 MB cap, stateless honeypot; uploads land in non-public FAL storage uid 2 = var/form-uploads/, never public/ — Classes/Form/RequirePrivateUploadFolder.php refuses the submission if that folder is missing or public; no rate limiting; recipient is the RFC 2606 placeholder support@example.com)`
 - **Standard tracked:** `OWASP Top 10:2025`
 - **Audit gate:** `pnpm audit --prod && docker compose exec -T -u www-data web composer audit`
-- **Accepted risks:** `none`
+- **Accepted risks:** `Support form uploads have no rate limit and no retention cleanup (anonymous 15 MB POSTs accumulate in var/form-uploads/support/) — accepted for the local demo only; revisit before first deploy (deployment-architect)`
 
 ## Accessibility
 
@@ -85,7 +85,7 @@
 - **A11y engine + rule tags:** `@axe-core/playwright` (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`)
 - **Themes the scan must cover:** `dark`
 - **Assistive tech actually tested with:** `keyboard-only traversal + Chromium axe-core (not screen-reader tested)`
-- **Component patterns already solved:** `packages/ma_lighting_theme/Resources/Private/TypeScript/consoleTabs.ts` (WAI-ARIA roving-tabindex tabs + `@media (scripting: none)` fallback), `packages/ma_lighting_theme/Resources/Private/TypeScript/mobileDrawer.ts` (disclosure drawer with focus-in, Escape close, focus return), `Partials/Page/LanguageSwitcher.html` (semantic `<a href hreflang aria-current="page">`)
+- **Component patterns already solved:** `packages/ma_lighting_theme/Resources/Private/Extensions/Form/` (form field shell: visible label, aria-invalid + aria-describedby, always-present error element, focused error summary and confirmation, native elements only), `packages/ma_lighting_theme/Resources/Private/TypeScript/consoleTabs.ts` (WAI-ARIA roving-tabindex tabs + `@media (scripting: none)` fallback), `packages/ma_lighting_theme/Resources/Private/TypeScript/mobileDrawer.ts` (disclosure drawer with focus-in, Escape close, focus return), `Partials/Page/LanguageSwitcher.html` (semantic `<a href hreflang aria-current="page">`)
 - **Known exemptions:** `none`
 
 ## Search Visibility
@@ -151,6 +151,8 @@
 
 ## Recurring Propagation Sites
 
+- **Form definition** → `packages/ma_lighting_theme/Resources/Private/Forms/SupportRequest.form.yaml` ↔ `Resources/Private/Language/Form/{,de.}locallang.xlf` (keys are element/finisher/validation-code based) ↔ `tests/e2e/support-form.spec.ts` ↔ `tests/unit/templateSecurity.spec.ts`; `privacyLinkPageUid: 9` ↔ the Privacy Policy page uid in `scripts/seed-data.php` (asserted by the privacy link `href` in `support-form.spec.ts`); `UploadGuardFixture.form.yaml` ↔ hidden fixture page uid 21 `/e2e-upload-guard` ↔ `Classes/Form/RequirePrivateUploadFolder.php`
+- **Support page tree** → `scripts/seed-data.php` (uids 14–20 / DE 114–120, fixture uid 21) ↔ `config/sites/ma-lighting/settings.yaml` (`supportUid`, `contactUid`) ↔ `settings.definitions.yaml` ↔ `setup.typoscript` settings passthrough ↔ `Header.html` CTA
 - **Design tokens** → `docs/ma_lighting_design_system.md` ↔ `packages/ma_lighting_theme/Resources/Private/Styles/Styles.entry.css`
 - **Content Block schemas** → `packages/ma_lighting_theme/ContentBlocks/ContentElements/*/config.yaml` ↔ `templates/frontend.html` ↔ `scripts/seed-data.php`
 - **Locale config** → `config/sites/ma-lighting/config.yaml` ↔ `packages/ma_lighting_theme/Resources/Private/Language/*.xlf` ↔ `scripts/seed-data.php`

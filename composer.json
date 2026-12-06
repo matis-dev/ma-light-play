@@ -14,6 +14,10 @@
   ],
   "require": {
     "php": "^8.2",
+    "friendsoftypo3/content-blocks": "^1.1",
+    "georgringer/news": "^12.3 || ^13.0",
+    "ma-lighting/ma-lighting-theme": "^0.1",
+    "praetorius/vite-asset-collector": "^1.10 || ^2.0",
     "typo3/cms-backend": "^13.4",
     "typo3/cms-belog": "^13.4",
     "typo3/cms-core": "^13.4",
@@ -21,6 +25,7 @@
     "typo3/cms-filelist": "^13.4",
     "typo3/cms-fluid": "^13.4",
     "typo3/cms-fluid-styled-content": "^13.4",
+    "typo3/cms-form": "^13.4",
     "typo3/cms-frontend": "^13.4",
     "typo3/cms-info": "^13.4",
     "typo3/cms-install": "^13.4",
@@ -28,11 +33,7 @@
     "typo3/cms-rte-ckeditor": "^13.4",
     "typo3/cms-seo": "^13.4",
     "typo3/cms-setup": "^13.4",
-    "typo3/cms-tstemplate": "^13.4",
-    "friendsoftypo3/content-blocks": "^1.1",
-    "georgringer/news": "^12.3 || ^13.0",
-    "praetorius/vite-asset-collector": "^1.10 || ^2.0",
-    "ma-lighting/ma-lighting-theme": "^0.1"
+    "typo3/cms-tstemplate": "^13.4"
   },
   "config": {
     "allow-plugins": {

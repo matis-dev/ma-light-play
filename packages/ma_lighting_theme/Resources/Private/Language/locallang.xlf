@@ -90,6 +90,30 @@
       <trans-unit id="product.emptySpecs">
         <source>Technical specifications will be added shortly.</source>
       </trans-unit>
+      <trans-unit id="support.sectionNav">
+        <source>Support section</source>
+      </trans-unit>
+      <trans-unit id="support.overview">
+        <source>Overview</source>
+      </trans-unit>
+      <trans-unit id="support.hotline.label">
+        <source>24/7 emergency hotline</source>
+      </trans-unit>
+      <trans-unit id="support.hotline.note">
+        <source>Emergencies only.</source>
+      </trans-unit>
+      <trans-unit id="support.hours">
+        <source>Central support: Mon–Fri, 8:30–17:00</source>
+      </trans-unit>
+      <trans-unit id="form.requiredNote">
+        <source>Fields marked * are required.</source>
+      </trans-unit>
+      <trans-unit id="form.errorSummary">
+        <source>Please correct the highlighted fields.</source>
+      </trans-unit>
+      <trans-unit id="form.confirmationHeading">
+        <source>Request sent</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

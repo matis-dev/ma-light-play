@@ -45,6 +45,32 @@ if ($storageExists === 0) {
     ]);
 }
 
+// 2b. Non-public FAL storage (uid=2) for support form uploads, outside public/ so attachments are never web-served.
+// The form framework falls back to the PUBLIC 1:/user_upload/ when 2:/support/ is missing, so the folder must exist.
+$formUploadPath = dirname(__DIR__) . '/var/form-uploads/';
+if (!is_dir($formUploadPath . 'support')) {
+    mkdir($formUploadPath . 'support', 0770, true);
+}
+// is_browsable must stay 1: FAL denies folder reads on non-browsable storages, which triggers the public fallback.
+$formStorage = [
+    'pid' => 0,
+    'tstamp' => $now,
+    'name' => 'Support form uploads (non-public)',
+    'driver' => 'Local',
+    'configuration' => '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><T3FlexForms><data><sheet index="sDEF"><language index="lDEF"><field index="basePath"><value index="vDEF">' . htmlspecialchars($formUploadPath) . '</value></field><field index="pathType"><value index="vDEF">absolute</value></field><field index="caseSensitive"><value index="vDEF">1</value></field></language></sheet></data></T3FlexForms>',
+    'is_default' => 0,
+    'is_browsable' => 1,
+    'is_public' => 0,
+    'is_writable' => 1,
+    'is_online' => 1,
+    'auto_extract_metadata' => 0,
+];
+if ((int)$conn->fetchOne('SELECT COUNT(*) FROM sys_file_storage WHERE uid = 2') === 0) {
+    $conn->insert('sys_file_storage', ['uid' => 2, 'crdate' => $now] + $formStorage);
+} else {
+    $conn->update('sys_file_storage', $formStorage + ['deleted' => 0], ['uid' => 2]);
+}
+
 // 3. Copy local SVG placeholders, optional gitignored scraped demo images & sample downloads into fileadmin/
 $placeholderDir = dirname(__DIR__) . '/packages/ma_lighting_theme/Resources/Public/Images/Placeholders';
 $targetImageDir = dirname(__DIR__) . '/public/fileadmin/ma_lighting/images';
@@ -208,6 +234,7 @@ $resetTables = [
     'malighting_resourcegrid_cards',
     'malighting_resourcegrid_levels',
     'malighting_productspecs_specs',
+    'malighting_linkledger_rows',
 ];
 foreach ($resetTables as $table) {
     $conn->executeStatement('TRUNCATE TABLE ' . $conn->quoteIdentifier($table));
@@ -240,13 +267,26 @@ $insertPage(['uid' => 101, 'pid' => 0, 'sorting' => 100, 'title' => 'Startseite'
 $navPages = [
     [2, 102, 100, 'grandMA3', '/grandma3', 'grandMA3', '/grandma3', 'pagets__product_detail', 'Flagship lighting control architecture up to 250,000 DMX parameters.', 'Flaggschiff-Lichtsteuerung bis 250.000 DMX-Parameter.'],
     [3, 103, 200, 'Network', '/network', 'Netzwerk', '/netzwerk', 'pagets__product_detail', 'Deterministic MA-Net3, sACN, Art-Net, and Dante signal infrastructure.', 'Deterministische MA-Net3-, sACN-, Art-Net- und Dante-Infrastruktur.'],
-    [4, 104, 300, 'Downloads', '/downloads', 'Downloads', '/downloads', 'pagets__downloads', 'Current grandMA3 releases, technical datasheets, and touring quick guides.', 'Aktuelle grandMA3 Software-Releases, Datenblätter und Touring-Kurzanleitungen.'],
     [5, 105, 400, 'MA University', '/ma-university', 'MA University', '/ma-university', 'pagets__startseite', 'Certified e-learning and hands-on console training.', 'Zertifiziertes E-Learning und Präsenztrainings.'],
+    [14, 114, 450, 'Support', '/support', 'Support', '/support', 'pagets__support', 'Emergency hotline, support requests, manuals, and fixture libraries.', 'Notfall-Hotline, Support-Anfragen, Handbücher und Fixture-Bibliotheken.'],
     [6, 106, 500, 'News', '/news', 'News', '/news', 'pagets__news', 'Production references and company news.', 'Produktionsberichte und Unternehmensmeldungen.'],
 ];
 foreach ($navPages as [$uid, $deUid, $sorting, $enTitle, $enSlug, $deTitle, $deSlug, $layout, $enSub, $deSub]) {
     $insertPage(['uid' => $uid, 'pid' => 1, 'sorting' => $sorting, 'title' => $enTitle, 'subtitle' => $enSub, 'slug' => $enSlug, 'backend_layout' => $layout]);
     $insertPage(['uid' => $deUid, 'pid' => 1, 'sorting' => $sorting, 'title' => $deTitle, 'subtitle' => $deSub, 'slug' => $deSlug, 'sys_language_uid' => 1, 'l10n_parent' => $uid, 'l10n_source' => $uid, 'backend_layout' => $layout]);
+}
+
+// Support section children (Downloads keeps its /downloads slug after moving under Support)
+$supportPages = [
+    [15, 115, 100, 'Online Manuals', '/support/online-manuals', 'Online-Manuals', '/support/online-manuals', 'pagets__support', 'Online help for grandMA3, grandMA2, dot2, and MA Network Switch.', 'Online-Hilfe für grandMA3, grandMA2, dot2 und MA Network Switch.'],
+    [16, 116, 200, 'Fixture Share', '/support/fixture-share', 'Fixture Share', '/support/fixture-share', 'pagets__support', 'Fixture type libraries for grandMA3, grandMA2, and dot2, plus GDTF Share.', 'Fixture-Bibliotheken für grandMA3, grandMA2 und dot2 sowie GDTF Share.'],
+    [4, 104, 300, 'Downloads', '/downloads', 'Downloads', '/downloads', 'pagets__downloads', 'Current grandMA3 releases, technical datasheets, and touring quick guides.', 'Aktuelle grandMA3 Software-Releases, Datenblätter und Touring-Kurzanleitungen.'],
+    [17, 117, 400, 'Contact & Hotline', '/support/contact', 'Kontakt & Hotline', '/support/kontakt', 'pagets__support', 'Local specialists, central support, and the 24/7 emergency hotline.', 'Lokale Spezialisten, zentraler Support und die 24/7-Notfall-Hotline.'],
+    [18, 118, 500, 'Support Request', '/support/request', 'Support-Anfrage', '/support/anfrage', 'pagets__support', 'Send a support request with files to MA Support.', 'Support-Anfrage mit Dateien an den MA Support senden.'],
+];
+foreach ($supportPages as [$uid, $deUid, $sorting, $enTitle, $enSlug, $deTitle, $deSlug, $layout, $enSub, $deSub]) {
+    $insertPage(['uid' => $uid, 'pid' => 14, 'sorting' => $sorting, 'title' => $enTitle, 'subtitle' => $enSub, 'slug' => $enSlug, 'backend_layout' => $layout]);
+    $insertPage(['uid' => $deUid, 'pid' => 14, 'sorting' => $sorting, 'title' => $deTitle, 'subtitle' => $deSub, 'slug' => $deSlug, 'sys_language_uid' => 1, 'l10n_parent' => $uid, 'l10n_source' => $uid, 'backend_layout' => $layout]);
 }
 
 // Legal folder + pages
@@ -257,6 +297,8 @@ $legalPages = [
     [8, 108, 100, 'Imprint', '/imprint', 'Impressum', '/impressum'],
     [9, 109, 200, 'Privacy Policy', '/privacy', 'Datenschutz', '/datenschutz'],
     [10, 110, 300, 'Terms & Conditions', '/terms', 'AGB', '/agb'],
+    [19, 119, 400, 'Intellectual Property', '/intellectual-property', 'Intellectual Property', '/intellectual-property'],
+    [20, 120, 500, 'Sitemap', '/sitemap', 'Sitemap', '/sitemap'],
 ];
 foreach ($legalPages as [$uid, $deUid, $sorting, $enTitle, $enSlug, $deTitle, $deSlug]) {
     $insertPage(['uid' => $uid, 'pid' => 7, 'sorting' => $sorting, 'title' => $enTitle, 'slug' => $enSlug, 'backend_layout' => 'pagets__legal']);
@@ -270,6 +312,8 @@ $insertPage(['uid' => 112, 'pid' => 6, 'sorting' => 100, 'nav_hide' => 1, 'title
 
 // Strict EN-only page (no DE translation; verifies strict page translation mode on /de/)
 $insertPage(['uid' => 13, 'pid' => 1, 'sorting' => 800, 'nav_hide' => 1, 'title' => 'EN-Only Release Notice', 'slug' => '/en-only-notice', 'backend_layout' => 'pagets__legal', 'l18n_cfg' => 2]);
+// Hidden EN-only e2e fixture: a form whose upload folder never exists, proving uploads fail closed
+$insertPage(['uid' => 21, 'pid' => 1, 'sorting' => 900, 'nav_hide' => 1, 'title' => 'Upload Guard Fixture', 'slug' => '/e2e-upload-guard', 'backend_layout' => 'pagets__legal', 'l18n_cfg' => 2]);
 
 // FAL File Collections (uid=1 populated folder, uid=2 empty static collection)
 $conn->insert('sys_file_collection', [
@@ -1007,6 +1051,213 @@ foreach ([0, 1] as $langUid) {
         }
     }
 }
+
+// Support section (uid=14..18): link-ledger Content Blocks, EN parents first, DE overlays second
+$seedLedger = static function (int $pid, int $sorting, int $langUid, array $enRef, string $header, string $bodytext, array $rows) use ($conn, $now): array {
+    $enParent = $enRef['uid'] ?? 0;
+    $conn->insert('tt_content', [
+        'pid' => $pid, 'tstamp' => $now, 'crdate' => $now, 'colPos' => 0, 'sorting' => $sorting,
+        'CType' => 'malighting_link_ledger', 'sys_language_uid' => $langUid,
+        'l18n_parent' => $enParent, 'l10n_source' => $enParent,
+        'header' => $header, 'bodytext' => $bodytext,
+        'malighting_linkledger_rows' => count($rows),
+    ]);
+    $ref = ['uid' => (int)$conn->lastInsertId(), 'rows' => []];
+    foreach ($rows as $i => [$title, $meta, $link, $tone]) {
+        $enChild = $enRef['rows'][$i] ?? 0;
+        $conn->insert('malighting_linkledger_rows', [
+            'pid' => $pid, 'tstamp' => $now, 'crdate' => $now, 'sorting' => ($i + 1) * 100,
+            'sys_language_uid' => $langUid, 'l10n_parent' => $enChild, 'l10n_source' => $enChild,
+            'foreign_table_parent_uid' => $ref['uid'], 'title' => $title, 'meta' => $meta, 'link' => $link, 'accent_tone' => $tone,
+        ]);
+        $ref['rows'][$i] = (int)$conn->lastInsertId();
+    }
+    return $ref;
+};
+
+$enLedgers = [];
+foreach ([0, 1] as $langUid) {
+    $isDe = $langUid === 1;
+    $ledgers = [
+        'fixtureShare' => [16, 100,
+            'MA Fixture Share',
+            $isDe
+                ? 'Fixture-Bibliothek für die grandMA3-, grandMA2- und dot2-Serie, inklusive grandMA2 GDTF Converter, der eine hochgeladene GDTF-Datei in ein grandMA2-Fixture-Profil umwandelt.'
+                : 'Fixture type library for the grandMA3, grandMA2, and dot2 series, including a grandMA2 GDTF converter that turns an uploaded GDTF file into a grandMA2 fixture profile.',
+            [
+                [$isDe ? 'MA Fixture Share öffnen' : 'Open MA Fixture Share', 'fixtureshare.malighting.com', 'https://fixtureshare.malighting.com', 'tertiary'],
+                [$isDe ? 'Benutzerhandbuch MA Fixture Share' : 'MA Fixture Share user manual', 'help.malighting.com', 'https://help.malighting.com/utility/en/help/ma_fixture_share/index.html', 'default'],
+            ],
+        ],
+        'gdtfShare' => [16, 200,
+            'GDTF Share',
+            $isDe
+                ? 'Bibliothek mit GDTF-Dateien für relevante Modi und Firmware-Versionen. Beide Datenbanken werden laufend aktualisiert.'
+                : 'Library of GDTF files covering the relevant modes and firmware versions. Both databases are updated continuously.',
+            [
+                [$isDe ? 'GDTF Share öffnen' : 'Open GDTF Share', 'gdtf-share.com', 'https://gdtf-share.com/?cont=share', 'tertiary'],
+            ],
+        ],
+
+        // Hub (uid 14)
+        'hubUrgent' => [14, 100,
+            $isDe ? 'Hilfe jetzt' : 'Get help now',
+            $isDe
+                ? 'Problem während einer Show? Ruf die Hotline an. Alles andere geht über die Support-Anfrage.'
+                : 'Problem during a show? Call the hotline. Everything else goes through a support request.',
+            [
+                [$isDe ? '24/7-Notfall-Hotline' : '24/7 emergency hotline', '+49 5251 68 88 65 99 · ' . ($isDe ? 'nur für Notfälle' : 'emergencies only'), 'tel:+49525168886599', 'amber'],
+                [$isDe ? 'Support-Anfrage senden' : 'Send a support request', $isDe ? 'Mo–Fr, 8:30–17:00 Uhr' : 'Mon–Fri, 8:30–17:00', 't3://page?uid=18', 'default'],
+                [$isDe ? 'Lokalen MA-Spezialisten finden' : 'Find your local MA specialist', 'malighting.com', $isDe ? 'https://www.malighting.com/de/unternehmen/ma-weltweit/weltweite-praesenz/' : 'https://www.malighting.com/company/ma-worldwide/worldwide-presence/', 'default'],
+            ],
+        ],
+        'hubSelf' => [14, 200,
+            $isDe ? 'Selbst nachschlagen' : 'Help yourself',
+            $isDe
+                ? 'Handbücher, Fixture-Bibliotheken, Software und die Community.'
+                : 'Manuals, fixture libraries, software, and the community.',
+            [
+                [$isDe ? 'Online-Manuals' : 'Online manuals', 'help.malighting.com', 't3://page?uid=15', 'default'],
+                ['Fixture Share', 'fixtureshare.malighting.com · gdtf-share.com', 't3://page?uid=16', 'default'],
+                ['Downloads', $isDe ? 'Software, Datenblätter, Kurzanleitungen' : 'Software, datasheets, quick guides', 't3://page?uid=4', 'default'],
+                [$isDe ? 'MA Forum' : 'MA forum', 'forum.malighting.com', 'https://forum.malighting.com/', 'tertiary'],
+                ['MA Tips', 'youtube.com', 'https://www.youtube.com/playlist?list=PL4Z9H4cy8XwxpV9wMLUWeuhKWY2TI_ipT', 'tertiary'],
+            ],
+        ],
+        // Contact & Hotline (uid 17): three channels, ordered by urgency
+        'contactLocal' => [17, 100,
+            $isDe ? 'Lokaler Support' : 'Local support',
+            $isDe
+                ? 'Dein lokaler MA-Produktspezialist kennt deine Region und Sprache. Die Seite MA Weltweit führt dich zum richtigen Kontakt.'
+                : 'Your local MA product specialist knows your region and language. The MA Worldwide page leads you to the right contact.',
+            [
+                [$isDe ? 'MA Weltweit' : 'MA Worldwide', 'malighting.com', $isDe ? 'https://www.malighting.com/de/unternehmen/ma-weltweit/weltweite-praesenz/' : 'https://www.malighting.com/company/ma-worldwide/worldwide-presence/', 'default'],
+            ],
+        ],
+        'contactCentral' => [17, 200,
+            $isDe ? 'Zentraler Support' : 'Central support',
+            $isDe
+                ? 'Support-Anfragen per Formular beantwortet der zentrale Support in Paderborn, Montag bis Freitag von 8:30 bis 17:00 Uhr.'
+                : 'Central support in Paderborn answers support requests sent through the form, Monday to Friday from 8:30 to 17:00.',
+            [
+                [$isDe ? 'Support-Anfrage senden' : 'Send a support request', $isDe ? 'Mo–Fr, 8:30–17:00 Uhr' : 'Mon–Fri, 8:30–17:00', 't3://page?uid=18', 'default'],
+                [$isDe ? 'Telefon Zentrale' : 'Phone, main office', '+49 52 51 68 88 65 10', 'tel:+49525168886510', 'default'],
+                ['E-Mail', 'sales@malighting.com', 'mailto:sales@malighting.com', 'default'],
+            ],
+        ],
+        'contactEmergency' => [17, 300,
+            $isDe ? 'Notfall-Hotline' : 'Emergency hotline',
+            $isDe
+                ? 'Rund um die Uhr besetzt, ausschließlich für Notfälle, zum Beispiel ein Konsolenausfall während einer laufenden Show.'
+                : 'Staffed around the clock, for emergencies only, for example a console failure during a live show.',
+            [
+                ['+49 5251 68 88 65 99', $isDe ? '24 Stunden, 7 Tage · nur für Notfälle' : '24 hours, 7 days · emergencies only', 'tel:+49525168886599', 'amber'],
+            ],
+        ],
+        // Support request (uid 18): intro above the form
+        'requestIntro' => [18, 100,
+            $isDe ? 'Beschreibe dein Problem' : 'Describe your problem',
+            $isDe
+                ? 'Nenne Produkt und Software-Version und hänge wenn möglich ein Log oder einen Screenshot an. Der zentrale Support antwortet Montag bis Freitag von 8:30 bis 17:00 Uhr. Bei einem Notfall während einer Show ruf stattdessen die 24/7-Hotline an.'
+                : 'Name the product and software version and attach a log or screenshot if you can. Central support answers Monday to Friday from 8:30 to 17:00. For an emergency during a show, call the 24/7 hotline instead.',
+            [],
+        ],
+    ];
+
+    // Online Manuals (uid 15): one ledger per product family, URLs from the live /training-support/online-manuals/ page
+    $manualFamilies = [
+        'manualsMa3' => [100, 'grandMA3', $isDe
+            ? 'Das frühere System help2.malighting.com ist abgeschaltet. Alle Inhalte liegen auf help.malighting.com; alte Lesezeichen leiten automatisch weiter.'
+            : 'The previous system help2.malighting.com is no longer available. All content is now at help.malighting.com, and old bookmarks redirect automatically.', 'https://help.malighting.com/grandMA3/latest/?p=', [
+            ['grandMA3 User Manual', 'help.html'], ['grandMA3 Quick Start Guide', 'qsg.html'],
+            ['grandMA3 Quick Manual consoles', 'grandma3_quick_manual_consoles.html'],
+            ['grandMA3 Quick Manual processing units', 'grandma3_quick_manual_processing_units.html'],
+            ['grandMA3 Quick Manual Nodes', 'grandma3_quick_manual_nodes.html'],
+            ['grandMA3 Quick Manual Nodes DIN-Rail', 'grandma3_quick_manual_nodes_din-rail.html'],
+            ['grandMA3 Quick Manual onPC command wing XT', 'grandma3_quick_manual_onpc_command_wing_xt.html'],
+            ['grandMA3 Quick Manual onPC command wing', 'grandma3_quick_manual_onpc_command_wing.html'],
+            ['grandMA3 Quick Manual onPC fader wing', 'grandma3_quick_manual_onpc_fader_wing.html'],
+            ['grandMA3 Quick Manual onPC rack-unit', 'grandma3_quick_manual_onpc_rack-unit.html'],
+            ['grandMA3 Quick Manual viz-key', 'grandma3_quick_manual_viz-key.html'],
+            ['grandMA3 Quick Manual I/O Nodes', 'grandma3_quick_manual_i_o_nodes.html'],
+            ['grandMA3 Quick Manual onPC DMX-key + starter', 'grandma3_quick_manual_dmxkey-1.html'],
+            ['grandMA3 Release Notes', 'release_notes.html'],
+        ]],
+        'manualsMa2' => [200, 'grandMA2', '', 'https://help.malighting.com/', [
+            ['grandMA2 User Manual', 'grandMA2/en/help/'], ['grandMA3 Mode2', 'grandMA2/en/help/grandma3_mode2/index.html'],
+            ['grandMA2 Quick Start Guide', 'grandMA2/en/help/grandma2_quick_start_guide/index.html'],
+            ['grandMA2 Quick Manual onPC solutions', 'grandMA2/en/help/grandma2_quick_manual_onpc_solutions/index.html'],
+            ['MA 3D User Manual', 'grandMA2/en/help/ma_3d/index.html'], ['MA VPU User Manual', 'grandMA2/en/help/ma_vpu/index.html'],
+            ['grandMA2 Release Notes', 'grandMA2/en/help/release_notes/index.html'],
+            ['MA Vectorworks Spotlight Plugin', 'utility/en/help/ma_vectorworks_spotlight_plugin/index.html'],
+        ]],
+        'manualsDot2' => [300, 'dot2', '', 'https://help.malighting.com/', [
+            ['dot2 User Manual', 'dot2/de/help/index.html'], ['dot2 Quick Start Guide', 'dot2/de/help/dot2_quick_start_guide/index.html'],
+            ['dot2 3D', 'dot2/de/help/dot2_3d/index.html'], ['dot2 Release Notes', 'dot2/de/help/dot2_release_notes/index.html'],
+            ['MA Fixture Builder Manual', 'utility/en/help/index.html'],
+        ]],
+        'manualsSwitch' => [400, 'MA Network Switch', '', 'https://help.malighting.com/', [
+            ['MA Network Switch User Manual', 'network/en/help/'],
+        ]],
+    ];
+    foreach ($manualFamilies as $key => [$sorting, $header, $intro, $base, $docs]) {
+        $rows = array_map(static fn(array $doc): array => [$doc[0], 'help.malighting.com', $base . $doc[1], 'default'], $docs);
+        $ledgers[$key] = [15, $sorting, $header, $intro, $rows];
+    }
+    foreach ($ledgers as $key => [$pid, $sorting, $header, $bodytext, $rows]) {
+        $ref = $seedLedger($pid, $sorting, $langUid, $isDe ? $enLedgers[$key] : [], $header, $bodytext, $rows);
+        if (!$isDe) {
+            $enLedgers[$key] = $ref;
+        }
+    }
+}
+
+// Intellectual Property (uid 19/119) and Sitemap (uid 20/120): both use the Legal layout, so plain text and menu_sitemap
+$enLegalExtra = [];
+foreach ([0, 1] as $langUid) {
+    $isDe = $langUid === 1;
+    $ipLink = $isDe ? 'https://www.malighting.com/de/intellectual-property/' : 'https://www.malighting.com/intellectual-property/';
+    $extra = [
+        19 => ['CType' => 'text', 'header' => 'Intellectual Property', 'header_layout' => 2, 'bodytext' => $isDe
+            ? '<p>MA Lighting schützt seine Produkte weltweit durch eingetragene Patente, Marken, Designs (Geschmacksmuster) und Gebrauchsmuster. Eine Marke ist ein Wort, eine Wortfolge, ein Symbol oder eine Gestaltung, die die Herkunft von Waren oder Dienstleistungen kennzeichnet, bis hin zum Aussehen oder zur Verpackung eines Produkts.</p><p>Fehlt ein Produktname oder Logo in den offiziellen Listen, verzichtet MA Lighting damit nicht auf Marken- oder sonstige Schutzrechte.</p><p>Bei Verletzungen leitet MA Lighting rechtliche Schritte ein. Die Software von MA Lighting ist durch eingetragene oder nicht eingetragene Urheberrechte geschützt.</p><h2>Registrierungen</h2><p>Die vollständigen Listen der Marken-, Design-, Gebrauchsmuster- und Patentregistrierungen nach Land führt MA Lighting auf der <a href="' . $ipLink . '">offiziellen Website</a>.</p>'
+            : '<p>MA Lighting protects its products worldwide with registered patents, trademarks, design registrations, and utility models. A trademark is a word, phrase, symbol, or design that identifies the source of goods or services, including the appearance or packaging of a product.</p><p>A product name or logo missing from the official lists does not waive MA Lighting’s trademark or other intellectual property rights.</p><p>MA Lighting takes legal action against infringement. MA Lighting software is protected by registered or unregistered copyrights.</p><h2>Registrations</h2><p>MA Lighting maintains the complete lists of trademark, design, utility model, and patent registrations by country on the <a href="' . $ipLink . '">official website</a>.</p>'],
+        20 => ['CType' => 'menu_sitemap', 'header' => '', 'header_layout' => 0, 'bodytext' => '', 'pages' => '1'],
+    ];
+    foreach ($extra as $pid => $row) {
+        $enRow = $isDe ? $enLegalExtra[$pid] : 0;
+        $conn->insert('tt_content', $row + [
+            'pid' => $pid, 'tstamp' => $now, 'crdate' => $now, 'colPos' => 0, 'sorting' => 100,
+            'sys_language_uid' => $langUid, 'l18n_parent' => $enRow, 'l10n_source' => $enRow,
+        ]);
+        if (!$isDe) {
+            $enLegalExtra[$pid] = (int)$conn->lastInsertId();
+        }
+    }
+}
+
+// Support request form plugin (uid=18 / DE 118 overlay)
+$supportFormFlexForm = '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><T3FlexForms><data><sheet index="sDEF"><language index="lDEF"><field index="settings.persistenceIdentifier"><value index="vDEF">EXT:ma_lighting_theme/Resources/Private/Forms/SupportRequest.form.yaml</value></field><field index="settings.overrideFinishers"><value index="vDEF">0</value></field></language></sheet></data></T3FlexForms>';
+$enFormUid = 0;
+foreach ([0, 1] as $langUid) {
+    $conn->insert('tt_content', [
+        'pid' => 18, 'tstamp' => $now, 'crdate' => $now, 'colPos' => 0, 'sorting' => 200,
+        'CType' => 'form_formframework', 'sys_language_uid' => $langUid,
+        'l18n_parent' => $enFormUid, 'l10n_source' => $enFormUid,
+        'pi_flexform' => $supportFormFlexForm,
+    ]);
+    if ($langUid === 0) {
+        $enFormUid = (int)$conn->lastInsertId();
+    }
+}
+
+$conn->insert('tt_content', [
+    'pid' => 21, 'tstamp' => $now, 'crdate' => $now, 'colPos' => 0, 'sorting' => 100,
+    'CType' => 'form_formframework', 'sys_language_uid' => 0,
+    'pi_flexform' => str_replace('SupportRequest.form.yaml', 'UploadGuardFixture.form.yaml', $supportFormFlexForm),
+]);
+
+// Empty ledger grey path on the EN-only fixture page (renders headline + intro, never an empty list)
+$seedLedger(13, 200, 0, [], 'Release channels', 'No release channels are listed yet.', []);
 
 // Strict EN-only page content
 $conn->insert('tt_content', [

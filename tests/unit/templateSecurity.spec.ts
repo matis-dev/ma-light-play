@@ -42,3 +42,52 @@ describe("Fluid template and stylesheet security & privacy invariants", () => {
     }
   });
 });
+
+describe("Support request form definition invariants", () => {
+  const formYaml = readFileSync(
+    join(
+      process.cwd(),
+      "packages/ma_lighting_theme/Resources/Private/Forms/SupportRequest.form.yaml",
+    ),
+    "utf8",
+  );
+
+  it("never saves uploaded customer files to the public fileadmin storage", () => {
+    const mount = formYaml.match(/^\s*saveToFileMount:\s*'([^']+)'/m)?.[1];
+    expect(mount, "FileUpload must declare an explicit saveToFileMount").toBe("2:/support/");
+    expect(mount?.startsWith("1:")).toBe(false);
+  });
+
+  it("never emails a real malighting.com inbox from the demo form", () => {
+    expect(formYaml).not.toMatch(/@malighting\.com/i);
+    expect(formYaml).toMatch(/^\s*support@example\.com:/m);
+  });
+
+  it("restricts uploads to the live form's file types and excludes svg, html, and executables", () => {
+    const block = formYaml.slice(
+      formYaml.indexOf("allowedMimeTypes:"),
+      formYaml.indexOf("validators:", formYaml.indexOf("allowedMimeTypes:")),
+    );
+    const mimeTypes = [...block.matchAll(/^\s*-\s*([a-z0-9.+/-]+)\s*$/gm)].map((m) => m[1] ?? "");
+    expect(mimeTypes).toEqual([
+      "application/pdf",
+      "text/plain",
+      "image/png",
+      "image/jpeg",
+      "application/xml",
+      "text/xml",
+      "application/gzip",
+      "application/x-gzip",
+      "application/zip",
+      "application/x-zip-compressed",
+      "application/x-7z-compressed",
+    ]);
+    expect(mimeTypes.some((type) => /svg|html|javascript|x-msdownload|x-sh|php/.test(type))).toBe(
+      false,
+    );
+  });
+
+  it("keeps a stateless honeypot that does not depend on an anonymous session", () => {
+    expect(formYaml).toMatch(/identifier: website\n\s+type: Honeypot[\s\S]*?- identifier: Empty/);
+  });
+});

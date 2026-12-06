@@ -8,6 +8,7 @@
     "php": "^8.2",
     "typo3/cms-core": "^13.4",
     "typo3/cms-fluid-styled-content": "^13.4",
+    "typo3/cms-form": "^13.4",
     "friendsoftypo3/content-blocks": "^1.1",
     "georgringer/news": "^12.3 || ^13.0",
     "praetorius/vite-asset-collector": "^1.10 || ^2.0"

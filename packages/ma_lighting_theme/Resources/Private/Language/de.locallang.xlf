@@ -119,6 +119,38 @@
         <source>Technical specifications will be added shortly.</source>
         <target>Technische Daten werden in Kürze ergänzt.</target>
       </trans-unit>
+      <trans-unit id="support.sectionNav">
+        <source>Support section</source>
+        <target>Support-Bereich</target>
+      </trans-unit>
+      <trans-unit id="support.overview">
+        <source>Overview</source>
+        <target>Überblick</target>
+      </trans-unit>
+      <trans-unit id="support.hotline.label">
+        <source>24/7 emergency hotline</source>
+        <target>24/7-Notfall-Hotline</target>
+      </trans-unit>
+      <trans-unit id="support.hotline.note">
+        <source>Emergencies only.</source>
+        <target>Nur für Notfälle.</target>
+      </trans-unit>
+      <trans-unit id="support.hours">
+        <source>Central support: Mon–Fri, 8:30–17:00</source>
+        <target>Zentraler Support: Mo–Fr, 8:30–17:00 Uhr</target>
+      </trans-unit>
+      <trans-unit id="form.requiredNote">
+        <source>Fields marked * are required.</source>
+        <target>Mit * gekennzeichnete Felder sind Pflichtfelder.</target>
+      </trans-unit>
+      <trans-unit id="form.errorSummary">
+        <source>Please correct the highlighted fields.</source>
+        <target>Bitte korrigiere die markierten Felder.</target>
+      </trans-unit>
+      <trans-unit id="form.confirmationHeading">
+        <source>Request sent</source>
+        <target>Anfrage gesendet</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

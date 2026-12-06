@@ -109,4 +109,24 @@ mod.web_layout.BackendLayouts {
             }
         }
     }
+
+    support {
+        title = MA Lighting — Support
+        config {
+            backend_layout {
+                colCount = 1
+                rowCount = 1
+                rows {
+                    1 {
+                        columns {
+                            1 {
+                                name = Support Content
+                                colPos = 0
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

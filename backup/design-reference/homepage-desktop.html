@@ -1,0 +1,618 @@
+<!DOCTYPE html><html lang="de"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MA Lighting — Lichtsteuerung für professionelle Bühnen</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ma-red': '#D91B1B',
+        'on-ma-red': '#FFFFFF',
+        'stage-amber': '#F5A623',
+        'on-stage-amber': '#181C21',
+        'primary': '#FFB4AA',
+        'on-primary': '#690003',
+        'primary-container': '#D91B1B',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#E0E2EA',
+        'on-secondary': '#181C21',
+        'secondary-container': '#2D3136',
+        'on-secondary-container': '#EEF1F8',
+        'tertiary': '#A2C9FF',
+        'on-tertiary': '#00315B',
+        'tertiary-container': '#004881',
+        'on-tertiary-container': '#EAF1FF',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#101419',
+        'on-background': '#E0E2EA',
+        'surface': '#101419',
+        'surface-dim': '#0A0F13',
+        'surface-bright': '#36393F',
+        'surface-container-lowest': '#0A0F13',
+        'surface-container-low': '#181C21',
+        'surface-container': '#1C2025',
+        'surface-container-high': '#262A30',
+        'surface-container-highest': '#31353B',
+        'on-surface': '#E0E2EA',
+        'surface-variant': '#2D3136',
+        'on-surface-variant': '#A8ABB2',
+        'outline': '#74777E',
+        'outline-variant': '#2D3136',
+        'inverse-surface': '#E0E2EA',
+        'inverse-on-surface': '#181C21',
+        'inverse-primary': '#C0000D',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Saira"', 'sans-serif'],
+        'headline': ['"Saira"', 'sans-serif'],
+        'title': ['"Geologica"', 'sans-serif'],
+        'body': ['"Geologica"', 'sans-serif'],
+        'label': ['"Geologica"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-switch': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-switch': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-switch': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600&amp;family=Geologica:wght@300;400;500;600&amp;family=Reddit+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-ma-red selection:text-on-ma-red overflow-x-clip">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Single-Level Header (5 primary destinations + language + contact) -->
+    <header class="sticky top-0 z-40 bg-surface-container-lowest/95 border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-lg">
+        <!-- Brand Mark [M][A] -->
+        <a href="#top" class="flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface">
+          <span class="inline-flex items-center gap-0.5" aria-hidden="true">
+            <span class="w-6 h-6 bg-ma-red text-on-ma-red font-headline text-label-sm flex items-center justify-center rounded-none">M</span>
+            <span class="w-6 h-6 bg-surface-container-highest text-on-surface font-headline text-label-sm flex items-center justify-center rounded-none border border-outline-variant">A</span>
+          </span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MA Lighting</span>
+        </a>
+
+        <!-- Strictly Single-Level Navigation -->
+        <nav aria-label="Hauptnavigation" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="#grandma3" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">grandMA3</a>
+          <a href="#netzwerk" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">Netzwerk</a>
+          <a href="#downloads" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">Downloads</a>
+          <a href="#university" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">MA University</a>
+          <a href="#news" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">News</a>
+        </nav>
+
+        <!-- Language & Primary Action -->
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center border border-outline-variant rounded-sm overflow-hidden" role="group" aria-label="Sprache">
+            <button type="button" class="px-2.5 py-1 bg-surface-container-high text-on-surface font-mono text-label-sm" aria-pressed="true">DE</button>
+            <button type="button" class="px-2.5 py-1 bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-mono text-label-sm transition-colors duration-state-change" aria-pressed="false">EN</button>
+          </div>
+          <a href="#kontakt" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-5 py-2.5 rounded-sm bg-ma-red text-on-ma-red font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface whitespace-nowrap">
+            <span data-design-text-token="label-lg">Kontakt</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- Hero Section (Vantage Stage Posture: Headline + 1 Sentence + Actions + Console Visual) -->
+      <section class="border-b border-outline-variant bg-surface-container-lowest">
+        <div class="max-w-7xl mx-auto px-gutter-lg py-16 grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+          <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface text-balance">Lichtsteuerung für die größten Bühnen der Welt.</h1>
+
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose">grandMA3 verbindet mechanische Präzision aus Deutschland mit einer skalierbaren Systemarchitektur bis zu 250.000 DMX-Parametern.</p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md pt-2">
+              <a href="#grandma3" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-5 py-2.5 rounded-sm bg-ma-red text-on-ma-red font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface whitespace-nowrap">
+                <span data-design-text-token="label-lg">grandMA3 entdecken</span>
+              </a>
+
+              <a href="#downloads" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-surface-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface whitespace-nowrap">
+                <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">download</span>
+                <span data-design-text-token="label-lg">Software v2.3 laden</span>
+              </a>
+            </div>
+
+            <!-- Live Hardware Telemetry Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-6 border-t border-outline-variant">
+              <div class="flex flex-col gap-1">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">250.000</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Max. Parameter</span>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">16 Bit</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Encoder-Auflösung</span>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-stage-amber tabular-nums">GDTF 1.2</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Nativer Standard</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="relative rounded-md overflow-hidden border border-outline-variant bg-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCZpv0nPr_oZNOEKKI8P6IHYjNnJLrOyzJaYN4GWEY704vu0dLUMBtIohzQMpVtueV5nc6yWbnA6Ffq36eXzW1C79Nz6Q5HWP_jkr33v6GIU1JdjNyGgWBUa6AQdR3UuKdBz1OiJ2wErJ1-pNKIMsxrQQWwy5D3F1O6gMTkv_b9On5RN_U8Mj45zXssFkmAFEQGtjQHfF1sZlEO7S23tgIsP3DhCRYLg0LT2IZ9JhGFCSx-tpsBvk8L8sQwcCcNHQ" alt="grandMA3 full-size Lichtstellpult mit zwei geneigten Multi-Touch-Displays und Motorfadern" class="w-full h-[460px] object-cover">
+              <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/80 to-transparent flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">grandMA3 full-size · Made in Germany</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-tertiary tabular-nums">20.480 Parameter nativ</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Vantage Signature Section: grandMA3 System-Vergleich -->
+      <section id="grandma3" class="border-b border-outline-variant bg-surface py-section">
+        <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
+          <div class="flex items-end justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-2 max-w-2xl">
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Ein System, vier Ausbaustufen.</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Jede grandMA3 Konsole nutzt dieselbe Software-Architektur, dasselbe Showfile-Format und volle Session-Kompatibilität.</p>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">grandMA3 OS v2.3.1</span>
+          </div>
+
+          <!-- COMPONENT: tabs-horizontal -->
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-gutter-lg">
+            <div role="tablist" aria-label="grandMA3 Modelle" class="flex flex-wrap gap-2 border-b border-outline-variant pb-4">
+              <button role="tab" id="tab-fullsize" aria-selected="true" aria-controls="panel-fullsize" tabindex="0" data-console-tab="fullsize" class="console-tab px-4 py-2 rounded-sm bg-ma-red text-on-ma-red font-label text-label-lg transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface">
+                <span data-design-text-token="label-lg">grandMA3 full-size</span>
+              </button>
+              <button role="tab" id="tab-light" aria-selected="false" aria-controls="panel-light" tabindex="-1" data-console-tab="light" class="console-tab px-4 py-2 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-lg transition-colors duration-state-change hover:bg-surface-container-high hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface">
+                <span data-design-text-token="label-lg">grandMA3 light</span>
+              </button>
+              <button role="tab" id="tab-compact" aria-selected="false" aria-controls="panel-compact" tabindex="-1" data-console-tab="compact" class="console-tab px-4 py-2 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-lg transition-colors duration-state-change hover:bg-surface-container-high hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface">
+                <span data-design-text-token="label-lg">grandMA3 compact XT</span>
+              </button>
+              <button role="tab" id="tab-pu" aria-selected="false" aria-controls="panel-pu" tabindex="-1" data-console-tab="pu" class="console-tab px-4 py-2 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-lg transition-colors duration-state-change hover:bg-surface-container-high hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface">
+                <span data-design-text-token="label-lg">Processing Unit XL</span>
+              </button>
+            </div>
+
+            <!-- Panel: full-size -->
+            <div role="tabpanel" id="panel-fullsize" aria-labelledby="tab-fullsize" tabindex="0" data-console-panel="fullsize" class="console-panel grid grid-cols-12 gap-gutter-lg p-8 rounded-md bg-surface-container-low border border-outline-variant">
+              <div class="col-span-5 flex flex-col justify-between gap-gutter-lg">
+                <div class="flex flex-col gap-3">
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">grandMA3 full-size</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Das Flaggschiff für internationale Stadion-Tourneen, TV-Studios und Opernhäuser. Drei integrierte 15,6-Zoll-Multi-Touch-Monitore und 120 physische Playbacks.</p>
+                </div>
+                <div class="flex items-center gap-gutter-md">
+                  <a href="#downloads" class="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-on-surface transition-colors duration-state-change">
+                    <span data-design-text-token="label-lg">Datenblatt &amp; CAD laden</span>
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                  </a>
+                </div>
+              </div>
+              <div class="col-span-7 grid grid-cols-2 gap-4">
+                <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">DMX-Parameter (nativ / max)</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">20.480 / 250.000</span>
+                </div>
+                <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Motorfader &amp; Encoder</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">30 Fader · 90 Drehgeber</span>
+                </div>
+                <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">DMX512-Ausgänge</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">6x XLR 5-Pin + 1x In</span>
+                </div>
+                <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Abmessungen / Gewicht</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">1298 × 663 mm · 32,7 kg</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: light (hidden by default) -->
+            <div role="tabpanel" id="panel-light" aria-labelledby="tab-light" tabindex="0" data-console-panel="light" hidden class="console-panel grid grid-cols-12 gap-gutter-lg p-8 rounded-md bg-surface-container-low border border-outline-variant">
+              <div class="col-span-5 flex flex-col justify-between gap-gutter-lg">
+                <div class="flex flex-col gap-3">
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">grandMA3 light</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Das universelle Arbeitspferd für Festivals, Theater und mittlere Tourneen. Kompakte Stellfläche mit zwei 15,6-Zoll-Touchscreens und 60 Playbacks.</p>
+                </div>
+                <div class="flex items-center gap-gutter-md">
+                  <a href="#downloads" class="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-on-surface transition-colors duration-state-change">
+                    <span data-design-text-token="label-lg">Datenblatt &amp; CAD laden</span>
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                  </a>
+                </div>
+              </div>
+              <div class="col-span-7 grid grid-cols-2 gap-4">
+                <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">DMX-Parameter (nativ / max)</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">16.384 / 250.000</span>
+                </div>
+                <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Motorfader &amp; Encoder</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">15 Fader · 60 Drehgeber</span>
+                </div>
+                <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">DMX512-Ausgänge</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">6x XLR 5-Pin + 1x In</span>
+                </div>
+                <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Abmessungen / Gewicht</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">860 × 663 mm · 21,5 kg</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: compact XT (hidden by default) -->
+            <div role="tabpanel" id="panel-compact" aria-labelledby="tab-compact" tabindex="0" data-console-panel="compact" hidden class="console-panel grid grid-cols-12 gap-gutter-lg p-8 rounded-md bg-surface-container-low border border-outline-variant">
+              <div class="col-span-5 flex flex-col justify-between gap-gutter-lg">
+                <div class="flex flex-col gap-3">
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">grandMA3 compact XT</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Maximale Mobilität im Handgepäck-Format mit zwei integrierten Multi-Touch-Bildschirmen und vollwertigem grandMA3 Kommando-Layout.</p>
+                </div>
+                <div class="flex items-center gap-gutter-md">
+                  <a href="#downloads" class="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-on-surface transition-colors duration-state-change">
+                    <span data-design-text-token="label-lg">Datenblatt &amp; CAD laden</span>
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                  </a>
+                </div>
+              </div>
+              <div class="col-span-7 grid grid-cols-2 gap-4">
+                <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">DMX-Parameter (nativ / max)</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">8.192 / 250.000</span>
+                </div>
+                <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Motorfader &amp; Encoder</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">10 Fader · 40 Drehgeber</span>
+                </div>
+                <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">DMX512-Ausgänge</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">6x XLR 5-Pin + 1x In</span>
+                </div>
+                <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Abmessungen / Gewicht</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">655 × 501 mm · 16,3 kg</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: Processing Unit XL (hidden by default) -->
+            <div role="tabpanel" id="panel-pu" aria-labelledby="tab-pu" tabindex="0" data-console-panel="pu" hidden class="console-panel grid grid-cols-12 gap-gutter-lg p-8 rounded-md bg-surface-container-low border border-outline-variant">
+              <div class="col-span-5 flex flex-col justify-between gap-gutter-lg">
+                <div class="flex flex-col gap-3">
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">grandMA3 processing unit XL</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Rechenleistung im 2HE-Rackformat zur Erweiterung großer Sessions auf bis zu 250.000 synchronisierte DMX-Parameter.</p>
+                </div>
+                <div class="flex items-center gap-gutter-md">
+                  <a href="#downloads" class="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-on-surface transition-colors duration-state-change">
+                    <span data-design-text-token="label-lg">Datenblatt &amp; CAD laden</span>
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                  </a>
+                </div>
+              </div>
+              <div class="col-span-7 grid grid-cols-2 gap-4">
+                <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Parameter-Erweiterung</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">+16.384 Parameter</span>
+                </div>
+                <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Netzwerk-Interfaces</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">2x EtherCON 1 Gbit/s</span>
+                </div>
+                <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">DMX512-Ausgänge</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">8x XLR 5-Pin (optisch isoliert)</span>
+                </div>
+                <div class="p-4 rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Bauform / Gewicht</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">19&#34; 2HE · 6,4 kg</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Network & Ecosystem Section (Vantage Precision List + Hardware Rack Visual) -->
+      <section id="netzwerk" class="border-b border-outline-variant bg-surface-container-lowest py-section">
+        <div class="max-w-7xl mx-auto px-gutter-lg grid grid-cols-12 gap-gutter-xl items-center">
+          <div class="col-span-5">
+            <div class="rounded-md overflow-hidden border border-outline-variant bg-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAxgla4Y43wqQ8GCTT4p-xvAtJ6DrpRYbQo7foGp7XJvOONcb3fO9ltdHDD9-RvUHk3dOSe1BufrqiDDMCYfoPEOyD2kk9t6JmSxK57wNZf5E_Z-2a_Ijpcga9mqWu4LRgI293E6Xh7Z-Cvraco7sSowfJVUtfh_xsv75SI-PAhv8qKQCboJHjZms3uhYCty8SSFcw29sgyU0Ak0N3asZtGFFcdb0b50O7u3PP4pM_eXVROEE0GSQOvzZtFIP_Xzik" alt="MA Network Switch und DMX-Verteilung im 19-Zoll-Touring-Rack" class="w-full h-[380px] object-cover">
+            </div>
+          </div>
+
+          <div class="col-span-7 flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-2">
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">MA Network Solutions</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Deterministische Signalverteilung für MA-Net3, sACN, Art-Net und Dante — vorkonfiguriert für den Einsatz unter Zeitdruck.</p>
+            </div>
+
+            <!-- Precision Spec Rows (no cards inside cards) -->
+            <div class="flex flex-col border-t border-outline-variant">
+              <div class="py-4 border-b border-outline-variant grid grid-cols-12 gap-4 items-center">
+                <span data-design-text-token="title-md" class="col-span-4 font-title text-title-md text-on-surface">MA Network Switch</span>
+                <span data-design-text-token="body-md" class="col-span-5 font-body text-body-md text-on-surface-variant">Vorkonfigurierte VLANs und Gruppenfilter</span>
+                <span data-design-text-token="mono-md" class="col-span-3 font-mono text-mono-md text-tertiary text-right tabular-nums">8x EtherCON · 2x Fiber</span>
+              </div>
+              <div class="py-4 border-b border-outline-variant grid grid-cols-12 gap-4 items-center">
+                <span data-design-text-token="title-md" class="col-span-4 font-title text-title-md text-on-surface">grandMA3 8Port Node</span>
+                <span data-design-text-token="body-md" class="col-span-5 font-body text-body-md text-on-surface-variant">Synchronisierte DMX-Wandlung im 1HE-Gehäuse</span>
+                <span data-design-text-token="mono-md" class="col-span-3 font-mono text-mono-md text-tertiary text-right tabular-nums">4.096 Parameter</span>
+              </div>
+              <div class="py-4 border-b border-outline-variant grid grid-cols-12 gap-4 items-center">
+                <span data-design-text-token="title-md" class="col-span-4 font-title text-title-md text-on-surface">grandMA3 onPC</span>
+                <span data-design-text-token="body-md" class="col-span-5 font-body text-body-md text-on-surface-variant">Vollständige Software für macOS &amp; Windows</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-tertiary text-right col-span-3 tabular-nums">bis 4.096 Parameter</span>
+              </div>
+              <div class="py-4 border-b border-outline-variant grid grid-cols-12 gap-4 items-center">
+                <span data-design-text-token="title-md" class="col-span-4 font-title text-title-md text-on-surface">MA Fixture Share</span>
+                <span data-design-text-token="body-md" class="col-span-5 font-body text-body-md text-on-surface-variant">Zentrale Datenbank für GDTF- und Fixture-Profile</span>
+                <span data-design-text-token="mono-md" class="col-span-3 font-mono text-mono-md text-stage-amber text-right tabular-nums">GDTF &amp; MVR</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- News & Referenzen (Real MA Lighting 2026 Stories) -->
+      <section id="news" class="border-b border-outline-variant bg-surface py-section">
+        <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
+          <div class="flex items-end justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-2">
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Aktuelle Produktionen &amp; News</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Einsatzberichte aus Stadion-Tourneen, Broadcast-Produktionen und Unternehmensmeldungen.</p>
+            </div>
+            <a href="#news" class="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Alle Meldungen</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-3 gap-gutter-lg items-stretch">
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col rounded-md bg-surface-container border border-outline-variant overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBW8_ojxl9jbaNugeBB9FoToCSmDAHyUGF820VttGVaRo5iPrt0E3NB7qAbutwWdALTfTH_KNx4MVU4hBzp2j9Wh3xyWxUqXC_UIeJN8KDUkvpwJ8lX7i0w5q1maES6OW2LJfBMZ15mY74l0Vb_OlZ6f1HraHtbVODzzqiRCaaqXcWzCMnh6GAwAv5kScZsOdgTky1OFZvoiCSJSBUKuDS-zHZsx4kkKiIXcEbQpIzjcz6We1SFxI58ucIeeHA" alt="YOK Studios Stadion-Show mit grandMA3" class="w-full h-48 object-cover">
+              <div class="p-6 flex flex-col gap-3 flex-1">
+                <header class="flex flex-col gap-1">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">13.11.2026 · Referenz</span>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">YOK Studios setzt Stadion-Show mit grandMA3 um</h3>
+                </header>
+                <div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Vom 3D-Vorvisualisierungsmodell bis zur Live-Programmierung steuert grandMA3 das gesamte Arena-Rigg.</p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 2 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col rounded-md bg-surface-container border border-outline-variant overflow-hidden">
+              <div class="p-6 flex flex-col justify-between gap-4 flex-1">
+                <header class="flex flex-col gap-2">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-stage-amber tabular-nums">27.10.2026 · Installation</span>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">New Life Worship Center in Chennai wählt grandMA3</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Integrierte Lichtsteuerung für Broadcast und Live-Veranstaltungen in einer 25.000-Plätze-Multifunktionshalle.</p>
+                </header>
+                <div class="pt-4 border-t border-outline-variant flex items-center justify-between">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Broadcast &amp; Live</span>
+                  <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">arrow_forward</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 3 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col rounded-md bg-surface-container border border-outline-variant overflow-hidden">
+              <div class="p-6 flex flex-col justify-between gap-4 flex-1">
+                <header class="flex flex-col gap-2">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-tertiary tabular-nums">18.11.2026 · Unternehmen</span>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">MA Lighting erzielt Designpatent-Sieg in China</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Chinesisches Gericht bestätigt Schutzrechte gegen Produktpiraterie und stärkt den Schutz originaler Hardware.</p>
+                </header>
+                <div class="pt-4 border-t border-outline-variant flex items-center justify-between">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Intellectual Property</span>
+                  <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">arrow_forward</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Downloads, Manuals & MA University -->
+      <section id="downloads" class="border-b border-outline-variant bg-surface-container-lowest py-section">
+        <div id="university" class="max-w-7xl mx-auto px-gutter-lg grid grid-cols-12 gap-gutter-xl items-center">
+          <div class="col-span-6 flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-2">
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Software, Manuals &amp; MA University</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Alle Werkzeuge für den täglichen Produktionseinsatz: aktuelle Software-Releases, Online-Handbücher und zertifizierte Trainings.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+              <!-- COMPONENT: card-action -->
+              <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between p-5 rounded-md bg-surface-container border border-outline-variant gap-4">
+                <header class="flex flex-col gap-1">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Software &amp; Firmware</h3>
+                  <p data-design-text-token="mono-md" class="font-mono text-mono-md text-tertiary">grandMA3 v2.3.1</p>
+                </header>
+                <footer class="pt-3 border-t border-outline-variant">
+                  <a href="#downloads" class="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-on-surface transition-colors duration-state-change">
+                    <span data-design-text-token="label-lg">Downloads öffnen</span>
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+                  </a>
+                </footer>
+              </article>
+
+              <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between p-5 rounded-md bg-surface-container border border-outline-variant gap-4">
+                <header class="flex flex-col gap-1">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MA University</h3>
+                  <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant">E-Learning &amp; Präsenz</p>
+                </header>
+                <footer class="pt-3 border-t border-outline-variant">
+                  <a href="#university" class="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-on-surface transition-colors duration-state-change">
+                    <span data-design-text-token="label-lg">Kurse starten</span>
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                  </a>
+                </footer>
+              </article>
+
+              <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between p-5 rounded-md bg-surface-container border border-outline-variant gap-4">
+                <header class="flex flex-col gap-1">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Online Manuals</h3>
+                  <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant">grandMA3 · grandMA2 · dot2</p>
+                </header>
+                <footer class="pt-3 border-t border-outline-variant">
+                  <a href="#manuals" class="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-on-surface transition-colors duration-state-change">
+                    <span data-design-text-token="label-lg">Handbuch öffnen</span>
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+                  </a>
+                </footer>
+              </article>
+
+              <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between p-5 rounded-md bg-surface-container border border-outline-variant gap-4">
+                <header class="flex flex-col gap-1">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Demo-Showfiles</h3>
+                  <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant">Praxis-Vorlagen</p>
+                </header>
+                <footer class="pt-3 border-t border-outline-variant">
+                  <a href="#demos" class="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-on-surface transition-colors duration-state-change">
+                    <span data-design-text-token="label-lg">Showfiles laden</span>
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+                  </a>
+                </footer>
+              </article>
+            </div>
+          </div>
+
+          <div class="col-span-6">
+            <div class="rounded-md overflow-hidden border border-outline-variant bg-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBwbuRPOJvWQ-E7e4kt80zohLMZ-fvT0wIJAXjolKWFjLQPLQPSFrL3FqCSaLkyZnRbQj-cQSgyx0WsWkraTfIh9knYoazPalKyCvrdZBZaLxLQ60VGqe2cu6yuE9DNFL3sGSU-rpsLKVFAFs_9rZLT-ZZrH6_rCWtQUi_3aVQ87ezjZo6yXzcfLFdSEZc57xFHn8SYbwkFBya-ws0GC5QoeyfghOT5BcaMbiyI30lUZA7MpagbSOKw65duKu-PFCIW" alt="MA University Trainingsstudio mit grandMA3 Konsolen und 3D-Visualisierung" class="w-full h-[380px] object-cover">
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Clean Single-Level Footer -->
+    <footer id="kontakt" class="bg-surface-container-lowest py-12">
+      <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-8">
+        <div class="grid grid-cols-12 gap-gutter-lg pb-8 border-b border-outline-variant">
+          <div class="col-span-4 flex flex-col gap-3">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-0.5" aria-hidden="true">
+                <span class="w-5 h-5 bg-ma-red text-on-ma-red font-headline text-label-sm flex items-center justify-center">M</span>
+                <span class="w-5 h-5 bg-surface-container-highest text-on-surface font-headline text-label-sm flex items-center justify-center border border-outline-variant">A</span>
+              </span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MA Lighting International GmbH</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Barkhauser Straße 14, 33106 Paderborn, Deutschland</p>
+          </div>
+
+          <div class="col-span-4 flex flex-col gap-2">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Direktkontakt</span>
+            <a href="tel:+49525168886510" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant hover:text-on-surface tabular-nums">+49 52 51 68 88 65 10</a>
+            <a href="mailto:sales@malighting.com" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant hover:text-on-surface">sales@malighting.com</a>
+          </div>
+
+          <div class="col-span-4 flex flex-col gap-2">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Unternehmen &amp; Rechtliches</span>
+            <div class="flex flex-wrap gap-x-6 gap-y-2">
+              <a href="#karriere" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Karriere</a>
+              <a href="#impressum" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Impressum</a>
+              <a href="#datenschutz" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Datenschutz</a>
+              <a href="#agb" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">AGB</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Copyright © 2026 MA Lighting International GmbH</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Made in Germany</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('.console-tab');
+      const panels = document.querySelectorAll('.console-panel');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.getAttribute('data-console-tab');
+          tabs.forEach((t) => {
+            const active = t.getAttribute('data-console-tab') === target;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.setAttribute('tabindex', active ? '0' : '-1');
+            t.classList.toggle('bg-ma-red', active);
+            t.classList.toggle('text-on-ma-red', active);
+            t.classList.toggle('bg-surface-container', !active);
+            t.classList.toggle('text-on-surface-variant', !active);
+            t.classList.toggle('border', !active);
+            t.classList.toggle('border-outline-variant', !active);
+          });
+          panels.forEach((p) => {
+            const match = p.getAttribute('data-console-panel') === target;
+            if (match) {
+              p.removeAttribute('hidden');
+            } else {
+              p.setAttribute('hidden', '');
+            }
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

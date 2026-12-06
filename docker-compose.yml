@@ -12,6 +12,7 @@ services:
       - .:/var/www/html
     environment:
       TYPO3_CONTEXT: ${TYPO3_CONTEXT:-Production/Docker}
+      TYPO3_SITE_BASE: ${TYPO3_SITE_BASE:-http://localhost:${APP_PORT:-8080}/}
       DB_HOST: ${DB_HOST:-db}
       DB_PORT: ${DB_PORT:-3306}
       DB_NAME: ${DB_NAME:-typo3}

@@ -63,6 +63,9 @@
       <trans-unit id="news.allArticles">
         <source>All articles</source>
       </trans-unit>
+      <trans-unit id="seo.ogImageAlt">
+        <source>MA Lighting share card: lighting control for the world’s largest stages, grandMA3 with up to 250,000 DMX parameters</source>
+      </trans-unit>
       <trans-unit id="news.backToList">
         <source>Back to News &amp; References</source>
       </trans-unit>

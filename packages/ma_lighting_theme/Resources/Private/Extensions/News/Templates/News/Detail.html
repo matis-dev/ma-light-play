@@ -1,8 +1,57 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
       xmlns:n="http://typo3.org/ns/GeorgRinger/News/ViewHelpers"
+      xmlns:ma="http://typo3.org/ns/MaLighting/MaLightingTheme/ViewHelpers"
       data-namespace-typo3-fluid="true">
 <f:if condition="{newsItem}">
     <f:then>
+        <f:variable name="articleUrl"><n:link newsItem="{newsItem}" settings="{settings}" uriOnly="1" configuration="{forceAbsoluteUrl: 1}" /></f:variable>
+        <f:variable name="articleSummary" value="{newsItem.teaser -> f:format.stripTags()}" />
+        <f:if condition="{newsItem.description}">
+            <f:variable name="articleSummary" value="{newsItem.description}" />
+        </f:if>
+        <f:variable name="siteBase" value="{f:cObject(typoscriptObjectPath: 'lib.maSiteBase')}" />
+        <n:metaTag property="og:type" content="article" replace="1" />
+        <n:metaTag property="og:title" content="{f:if(condition: newsItem.alternativeTitle, then: newsItem.alternativeTitle, else: newsItem.title)}" replace="1" />
+        <n:metaTag property="og:url" content="{articleUrl}" replace="1" />
+        <f:if condition="{articleSummary}">
+            <n:metaTag name="description" content="{articleSummary}" replace="1" />
+            <n:metaTag property="og:description" content="{articleSummary}" replace="1" />
+        </f:if>
+        <f:variable name="articleImageUrl" value="{f:uri.resource(path: 'EXT:ma_lighting_theme/Resources/Public/Images/og-default.png', absolute: 1)}" />
+        <f:if condition="{newsItem.mediaNonPreviews.0}">
+            <f:variable name="articleImage" value="{newsItem.mediaNonPreviews.0}" />
+            <f:variable name="articleImagePath" value="{f:uri.image(image: articleImage, maxWidth: 1200)}" />
+            <f:variable name="articleImageUrl" value="{f:uri.image(image: articleImage, maxWidth: 1200, absolute: 1)}" />
+        </f:if>
+        <f:comment>The page-level og:image tags are unset on the detail page (setup.typoscript), so this view owns all four</f:comment>
+        <n:metaTag property="og:image" content="{articleImageUrl}" replace="1" />
+        <f:if condition="{articleImage}">
+            <f:then>
+                <n:metaTag property="og:image:width" content="{n:imageSize(property: 'width', image: articleImagePath)}" replace="1" />
+                <n:metaTag property="og:image:height" content="{n:imageSize(property: 'height', image: articleImagePath)}" replace="1" />
+                <n:metaTag property="og:image:alt" content="{f:if(condition: articleImage.alternative, then: articleImage.alternative, else: newsItem.title)}" replace="1" />
+            </f:then>
+            <f:else>
+                <n:metaTag property="og:image:width" content="1200" replace="1" />
+                <n:metaTag property="og:image:height" content="630" replace="1" />
+                <n:metaTag property="og:image:alt" content="{f:translate(key: 'LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:seo.ogImageAlt')}" replace="1" />
+            </f:else>
+        </f:if>
+        <f:variable name="article" value="{
+            '@context': 'https://schema.org',
+            '@type': 'NewsArticle',
+            '@id': '{articleUrl}#article',
+            headline: newsItem.title,
+            description: articleSummary,
+            url: articleUrl,
+            mainEntityOfPage: articleUrl,
+            image: articleImageUrl,
+            datePublished: '{newsItem.datetime -> f:format.date(format: \'c\')}',
+            dateModified: '{newsItem.tstamp -> f:format.date(format: \'c\')}',
+            inLanguage: '{f:cObject(typoscriptObjectPath: \'lib.maLanguageCode\')}',
+            publisher: {'@id': '{siteBase}#organization'}
+        }" />
+        <ma:jsonLd data="{article}" />
         <article class="bg-surface py-10 md:py-section">
             <div class="max-w-4xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-lg">
                 <div>

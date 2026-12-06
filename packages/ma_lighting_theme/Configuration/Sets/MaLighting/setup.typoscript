@@ -78,6 +78,13 @@ lib.dynamicContent {
     90 = RESTORE_REGISTER
 }
 
+# Absolute site origin (trailing slash) for JSON-LD @id values, in page and plugin templates alike
+lib.maSiteBase = TEXT
+lib.maSiteBase.data = site:base
+
+lib.maLanguageCode = TEXT
+lib.maLanguageCode.data = siteLanguage:locale:languageCode
+
 page = PAGE
 page {
     typeNum = 0
@@ -85,6 +92,44 @@ page {
     meta {
         viewport = width=device-width, initial-scale=1.0
         theme-color = #101419
+
+        # Share-card fallbacks; EXT:seo page fields and the news detail view override them
+        og:site_name.data = siteLanguage:websiteTitle
+        og:site_name.attribute = property
+        og:type = website
+        og:type.attribute = property
+        og:title.data = page:og_title // page:seo_title // page:title
+        og:title.attribute = property
+        og:description.data = page:og_description // page:description
+        og:description.attribute = property
+        og:url.attribute = property
+        og:url.typolink {
+            parameter.data = page:uid
+            forceAbsoluteUrl = 1
+            returnLast = url
+        }
+        og:locale.data = siteLanguage:locale
+        og:locale.attribute = property
+        # A node value keeps og:image ahead of its og:image:* sub-properties when TYPO3 flattens this array
+        og:image = default
+        og:image.attribute = property
+        og:image.cObject = IMG_RESOURCE
+        og:image.cObject {
+            file = EXT:ma_lighting_theme/Resources/Public/Images/og-default.png
+            stdWrap.replacement.10 {
+                search = #^/#
+                replace =
+                useRegExp = 1
+            }
+        }
+        og:image.dataWrap = {site:base}|
+        og:image:width = 1200
+        og:image:width.attribute = property
+        og:image:height = 630
+        og:image:height.attribute = property
+        og:image:alt.data = LLL:EXT:ma_lighting_theme/Resources/Private/Language/locallang.xlf:seo.ogImageAlt
+        og:image:alt.attribute = property
+        twitter:card = summary_large_image
     }
 
     10 = FLUIDTEMPLATE
@@ -186,7 +231,45 @@ config {
     contentObjectExceptionHandler.errorMessage = This section could not be completed. Please try again later or call the 24/7 hotline. (Error %s)
     headerComment = MA Lighting — Vantage Stage System (TYPO3 v13)
     spamProtectEmailAddresses = 0
+    # "grandMA3 — MA Lighting": the page topic survives truncation in result snippets
+    pageTitleFirst = 1
+    pageTitleSeparator = —
+    pageTitleSeparator.noTrimWrap = | | |
 }
+
+plugin.tx_seo.config.xmlSitemap.sitemaps {
+    # The news detail page 404s without an article; articles get their own sitemap below
+    pages.config.excludePagesRecursive = {$maLighting.pages.newsDetailUid}
+    news {
+        provider = GeorgRinger\News\Seo\NewsXmlSitemapDataProvider
+        config {
+            excludedTypes = 1,2
+            sortField = datetime
+            sortDirection = DESC
+            lastModifiedField = tstamp
+            pid = {$maLighting.pages.newsStoragePid}
+            url {
+                pageId = {$maLighting.pages.newsDetailUid}
+                fieldToParameterMap {
+                    uid = tx_news_pi1[news]
+                }
+                additionalGetParameters {
+                    tx_news_pi1.controller = News
+                    tx_news_pi1.action = detail
+                }
+            }
+        }
+    }
+}
+
+# og:image may occur more than once, so a page-level default would follow any image set elsewhere instead of yielding:
+# the news detail view sets its own (article photo, or the default card), and EXT:seo renders a page's og_image field
+[page["uid"] == {$maLighting.pages.newsDetailUid} || page["og_image"] > 0]
+    page.meta.og:image >
+    page.meta.og:image:width >
+    page.meta.og:image:height >
+    page.meta.og:image:alt >
+[END]
 
 [siteLanguage("languageId") == 1]
     config.contentObjectExceptionHandler.errorMessage = Dieser Bereich konnte nicht abgeschlossen werden. Bitte versuche es später erneut oder ruf die 24/7-Hotline an. (Fehler %s)

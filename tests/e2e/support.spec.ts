@@ -85,7 +85,7 @@ test.describe("Support information architecture (EN & DE)", () => {
     const locs = (
       await Promise.all(sitemapUrls.map(async (url) => (await request.get(url)).text()))
     ).join("");
-    expect(locs).toContain("<loc>/support/request</loc>");
+    expect(locs).toMatch(/<loc>https?:\/\/[^<]+\/support\/request<\/loc>/);
     expect(locs).not.toContain("/e2e-upload-guard");
   });
 });

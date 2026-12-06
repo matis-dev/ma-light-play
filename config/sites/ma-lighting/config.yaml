@@ -1,5 +1,5 @@
 rootPageId: 1
-base: '/'
+base: '%env(TYPO3_SITE_BASE)%'
 websiteTitle: 'MA Lighting'
 dependencies:
   - ma-lighting/theme
@@ -12,7 +12,7 @@ languages:
     navigationTitle: EN
     flag: us
     hreflang: en
-    websiteTitle: 'MA Lighting — Professional Lighting Control'
+    websiteTitle: 'MA Lighting'
   - title: Deutsch
     enabled: true
     languageId: 1
@@ -23,10 +23,21 @@ languages:
     hreflang: de
     fallbackType: fallback
     fallbacks: '0'
-    websiteTitle: 'MA Lighting — Lichtsteuerung für professionelle Bühnen'
+    websiteTitle: 'MA Lighting'
 errorHandling: []
-routes: []
+routes:
+  - route: robots.txt
+    type: staticText
+    content: |
+      User-agent: *
+      Disallow: /typo3/
+
+      Sitemap: %env(TYPO3_SITE_BASE)%sitemap.xml
 routeEnhancers:
+  PageTypeSuffix:
+    type: PageType
+    map:
+      sitemap.xml: 1533906435
   NewsDetailPlugin:
     type: Extbase
     limitToPages:

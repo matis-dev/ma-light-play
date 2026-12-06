@@ -184,7 +184,7 @@ $sampleDownloads = [
     'grandMA3-full-size-datasheet.txt' => [
         'title' => 'grandMA3 full-size Technical Datasheet',
         'desc' => 'Mechanical dimensions, power draw, DMX512 ports, and hardware telemetry specs.',
-        'body' => "grandMA3 full-size Technical Datasheet\nDimensions: 1298 x 663 mm\nWeight: 32.7 kg\nParameters: 20,480 native / 250,000 max\nOutputs: 6x XLR 5-Pin + 1x In\n",
+        'body' => "grandMA3 full-size Technical Datasheet\nDimensions: 1256 x 539 mm\nWeight: 44 kg\nParameters: 20,480 native / 250,000 max\nOutputs: 6x XLR 5-Pin + 1x In\n",
     ],
     'MA-Network-Switch-quickguide.txt' => [
         'title' => 'MA Network Switch VLAN Quick Guide',
@@ -240,7 +240,46 @@ foreach ($resetTables as $table) {
     $conn->executeStatement('TRUNCATE TABLE ' . $conn->quoteIdentifier($table));
 }
 
-$insertPage = static function (array $row) use ($conn, $now): int {
+// Meta descriptions (EXT:seo `description`; also the og:description fallback), keyed by page uid
+$pageDescriptions = [
+    1 => 'MA Lighting builds the grandMA3 lighting control system: consoles, processing units, and network products for touring, broadcast, and theatre, made in Germany.',
+    101 => 'MA Lighting entwickelt das grandMA3 Lichtsteuersystem: Pulte, Processing Units und Netzwerkprodukte für Touring, Broadcast und Theater, made in Germany.',
+    2 => 'grandMA3 full-size technical specifications: 20,480 native DMX parameters (250,000 max), 30 motorized faders, 90 encoders, connectors, power, and dimensions.',
+    102 => 'Technische Daten des grandMA3 full-size: 20.480 DMX-Parameter nativ (250.000 max.), 30 motorisierte Fader, 90 Drehgeber, Anschlüsse, Leistung und Abmessungen.',
+    3 => 'MA network products for MA-Net3, sACN, Art-Net, and Dante: the MA Network Switch with preconfigured VLANs, grandMA3 nodes, and grandMA3 onPC software.',
+    103 => 'MA Netzwerkprodukte für MA-Net3, sACN, Art-Net und Dante: der MA Network Switch mit vorkonfigurierten VLANs, grandMA3 Nodes und grandMA3 onPC Software.',
+    5 => 'MA University offers free grandMA3 e-learning, hands-on console training, and software downloads for lighting programmers at every level.',
+    105 => 'Die MA University bietet kostenloses grandMA3 E-Learning, Präsenztrainings am Pult und Software-Downloads für Lichtprogrammierer jeder Erfahrungsstufe.',
+    14 => 'MA Lighting support: the 24/7 emergency hotline, support requests with file upload, online manuals, fixture libraries, and grandMA3 downloads.',
+    114 => 'MA Lighting Support: 24/7-Notfall-Hotline, Support-Anfragen mit Datei-Upload, Online-Manuals, Fixture-Bibliotheken und grandMA3 Downloads.',
+    6 => 'News from MA Lighting: production reports from stadium tours and broadcast installations, grandMA3 references, and company announcements.',
+    106 => 'Neuigkeiten von MA Lighting: Produktionsberichte von Stadiontourneen und Broadcast-Installationen, grandMA3 Referenzen und Unternehmensmeldungen.',
+    15 => 'Online help and user manuals for the MA Lighting grandMA3, grandMA2, and dot2 consoles and the MA Network Switch.',
+    115 => 'Online-Hilfe und Handbücher für die MA Lighting Pulte grandMA3, grandMA2 und dot2 sowie den MA Network Switch.',
+    16 => 'Fixture type libraries for grandMA3, grandMA2, and dot2, plus GDTF Share for downloading and sharing fixture profiles.',
+    116 => 'Fixture-Bibliotheken für grandMA3, grandMA2 und dot2 sowie GDTF Share zum Herunterladen und Teilen von Fixture-Profilen.',
+    4 => 'Download current grandMA3 software releases and release notes, grandMA3 full-size technical datasheets, and MA Network Switch quick guides.',
+    104 => 'Aktuelle grandMA3 Software-Releases und Release Notes, technische Datenblätter zum grandMA3 full-size und Kurzanleitungen zum MA Network Switch.',
+    17 => 'Contact MA Lighting: local specialists, central support, and the 24/7 emergency hotline for live shows.',
+    117 => 'Kontakt zu MA Lighting: lokale Spezialisten, zentraler Support und die 24/7-Notfall-Hotline für laufende Shows.',
+    18 => 'Send a support request to MA Lighting support with your device details and attached show files or logs, up to 15 MB.',
+    118 => 'Sende eine Support-Anfrage an den MA Lighting Support, mit Gerätedaten und angehängten Showfiles oder Logs bis 15 MB.',
+    8 => 'Legal notice for MA Lighting: company details, registered address, and contact information.',
+    108 => 'Impressum der MA Lighting: Unternehmensangaben, Anschrift und Kontaktdaten.',
+    9 => 'How MA Lighting processes personal data on this website, including support requests, and your rights under the GDPR.',
+    109 => 'Wie MA Lighting personenbezogene Daten auf dieser Website verarbeitet, einschließlich Support-Anfragen, und deine Rechte nach der DSGVO.',
+    10 => 'General terms and conditions of MA Lighting for products, software, and services.',
+    110 => 'Allgemeine Geschäftsbedingungen der MA Lighting für Produkte, Software und Dienstleistungen.',
+    19 => 'How MA Lighting protects its intellectual property, including patents, design rights, and trademarks, and acts against counterfeit products.',
+    119 => 'Wie MA Lighting sein geistiges Eigentum schützt, darunter Patente, Designrechte und Marken, und gegen Produktfälschungen vorgeht.',
+    20 => 'Overview of all pages on the MA Lighting website: products, support, news, and legal information.',
+    120 => 'Übersicht aller Seiten der MA Lighting Website: Produkte, Support, News und rechtliche Informationen.',
+];
+
+// Product pages carry the product's own name (matches the hero H1; feeds <title> and the Product JSON-LD name)
+$pageSeoTitles = [2 => 'grandMA3 full-size', 102 => 'grandMA3 full-size', 3 => 'MA Network Switch', 103 => 'MA Network Switch'];
+
+$insertPage = static function (array $row) use ($conn, $now, $pageDescriptions, $pageSeoTitles): int {
     $defaults = [
         'tstamp' => $now,
         'crdate' => $now,
@@ -256,13 +295,15 @@ $insertPage = static function (array $row) use ($conn, $now): int {
         'backend_layout' => '',
         'backend_layout_next_level' => '',
     ];
+    $row['description'] ??= $pageDescriptions[$row['uid']] ?? '';
+    $row['seo_title'] ??= $pageSeoTitles[$row['uid']] ?? '';
     $conn->insert('pages', array_merge($defaults, $row));
     return (int)$conn->lastInsertId();
 };
 
 // Page tree: EN (languageId=0) + DE (languageId=1)
-$insertPage(['uid' => 1, 'pid' => 0, 'sorting' => 100, 'title' => 'Home', 'nav_title' => 'Home', 'slug' => '/', 'is_siteroot' => 1, 'backend_layout' => 'pagets__startseite', 'backend_layout_next_level' => 'pagets__legal', 'seo_title' => 'MA Lighting — Lighting Control for the World’s Largest Stages']);
-$insertPage(['uid' => 101, 'pid' => 0, 'sorting' => 100, 'title' => 'Startseite', 'nav_title' => 'Startseite', 'slug' => '/', 'is_siteroot' => 1, 'sys_language_uid' => 1, 'l10n_parent' => 1, 'l10n_source' => 1, 'backend_layout' => 'pagets__startseite', 'backend_layout_next_level' => 'pagets__legal', 'seo_title' => 'MA Lighting — Lichtsteuerung für professionelle Bühnen']);
+$insertPage(['uid' => 1, 'pid' => 0, 'sorting' => 100, 'title' => 'Home', 'nav_title' => 'Home', 'slug' => '/', 'is_siteroot' => 1, 'backend_layout' => 'pagets__startseite', 'backend_layout_next_level' => 'pagets__legal', 'seo_title' => 'Lighting Control for the World’s Largest Stages']);
+$insertPage(['uid' => 101, 'pid' => 0, 'sorting' => 100, 'title' => 'Startseite', 'nav_title' => 'Startseite', 'slug' => '/', 'is_siteroot' => 1, 'sys_language_uid' => 1, 'l10n_parent' => 1, 'l10n_source' => 1, 'backend_layout' => 'pagets__startseite', 'backend_layout_next_level' => 'pagets__legal', 'seo_title' => 'Lichtsteuerung für die größten Bühnen der Welt']);
 
 $navPages = [
     [2, 102, 100, 'grandMA3', '/grandma3', 'grandMA3', '/grandma3', 'pagets__product_detail', 'Flagship lighting control architecture up to 250,000 DMX parameters.', 'Flaggschiff-Lichtsteuerung bis 250.000 DMX-Parameter.'],
@@ -310,8 +351,8 @@ $insertPage(['uid' => 11, 'pid' => 1, 'sorting' => 700, 'doktype' => 254, 'title
 $insertPage(['uid' => 12, 'pid' => 6, 'sorting' => 100, 'nav_hide' => 1, 'title' => 'Article', 'slug' => '/news/article', 'backend_layout' => 'pagets__news']);
 $insertPage(['uid' => 112, 'pid' => 6, 'sorting' => 100, 'nav_hide' => 1, 'title' => 'Beitrag', 'slug' => '/news/beitrag', 'sys_language_uid' => 1, 'l10n_parent' => 12, 'l10n_source' => 12, 'backend_layout' => 'pagets__news']);
 
-// Strict EN-only page (no DE translation; verifies strict page translation mode on /de/)
-$insertPage(['uid' => 13, 'pid' => 1, 'sorting' => 800, 'nav_hide' => 1, 'title' => 'EN-Only Release Notice', 'slug' => '/en-only-notice', 'backend_layout' => 'pagets__legal', 'l18n_cfg' => 2]);
+// Strict EN-only fixture page (no DE translation; verifies strict page translation mode on /de/); no_index keeps it out of sitemap.xml
+$insertPage(['uid' => 13, 'pid' => 1, 'sorting' => 800, 'nav_hide' => 1, 'no_index' => 1, 'title' => 'EN-Only Release Notice', 'slug' => '/en-only-notice', 'backend_layout' => 'pagets__legal', 'l18n_cfg' => 2]);
 // Hidden EN-only e2e fixture: a form whose upload folder never exists, proving uploads fail closed (no_index keeps it out of sitemap.xml)
 $insertPage(['uid' => 21, 'pid' => 1, 'sorting' => 900, 'nav_hide' => 1, 'no_index' => 1, 'no_follow' => 1, 'title' => 'Upload Guard Fixture', 'slug' => '/e2e-upload-guard', 'backend_layout' => 'pagets__legal', 'l18n_cfg' => 2]);
 
@@ -349,6 +390,11 @@ $attachImage = static function (int $foreignUid, int $pid, string $table, string
     $conn->insert('sys_file_reference', $row);
     return (int)$conn->lastInsertId();
 };
+
+// og_image on the EN-only fixture page: proves a page's own share image replaces the default card rather than joining it
+if ($attachImage(13, 13, 'pages', 'og_image', 'console-full-size', 0, 'grandMA3 full-size lighting console') > 0) {
+    $conn->update('pages', ['og_image' => 1], ['uid' => 13]);
+}
 
 // Seed ext:news categories & articles (Story 3 intentionally EN-only to verify DE->EN fallback)
 $conn->insert('sys_category', ['uid' => 1, 'pid' => 11, 'tstamp' => $now, 'crdate' => $now, 'title' => 'Reference', 'sys_language_uid' => 0]);
@@ -601,7 +647,7 @@ $seedStartseite = static function (int $langUid, array $copy, array $enRefs = []
 $enStartRefs = $seedStartseite(0, [
     'hero' => [
         'header' => 'Lighting control for the world’s largest stages.',
-        'bodytext' => 'grandMA3 combines German mechanical precision with a scalable system architecture up to 250,000 DMX parameters.',
+        'bodytext' => 'MA Lighting’s grandMA3 combines German mechanical precision with a scalable system architecture up to 250,000 DMX parameters.',
         'primary_label' => 'Explore grandMA3',
         'secondary_label' => 'Download Software v2.3',
         'caption_left' => 'grandMA3 full-size · Made in Germany',
@@ -657,7 +703,7 @@ $enStartRefs = $seedStartseite(0, [
 $seedStartseite(1, [
     'hero' => [
         'header' => 'Lichtsteuerung für die größten Bühnen der Welt.',
-        'bodytext' => 'grandMA3 verbindet mechanische Präzision aus Deutschland mit einer skalierbaren Systemarchitektur bis zu 250.000 DMX-Parametern.',
+        'bodytext' => 'grandMA3 von MA Lighting verbindet mechanische Präzision aus Deutschland mit einer skalierbaren Systemarchitektur bis zu 250.000 DMX-Parametern.',
         'primary_label' => 'grandMA3 entdecken',
         'secondary_label' => 'Software v2.3 laden',
         'caption_left' => 'grandMA3 full-size · Made in Germany',
@@ -743,7 +789,7 @@ foreach ([0, 1] as $langUid) {
     foreach ([
         [$isDe ? '20.480 / 250.000' : '20,480 / 250,000', $isDe ? 'DMX-Parameter' : 'DMX Parameters', 'default'],
         ['30 / 90', $isDe ? 'Fader / Drehgeber' : 'Faders / Encoders', 'tertiary'],
-        ['32,7 kg', $isDe ? 'Gewicht' : 'Weight', 'amber'],
+        ['44 kg', $isDe ? 'Gewicht' : 'Weight', 'amber'],
     ] as $i => [$v, $l, $t]) {
         $enChild = $isDe ? $enSub['pHeroTel'][$i] : 0;
         $conn->insert('malighting_hero_telemetry_items', [
@@ -766,7 +812,7 @@ foreach ([0, 1] as $langUid) {
         $specs = [];
         foreach (array_slice($scrapedFullSizeSpecs, 0, 10) as $row) {
             $param = is_string($row['label'] ?? null) ? mb_strimwidth($row['label'], 0, 240, '…', 'UTF-8') : '';
-            $val = is_string($row['value'] ?? null) ? mb_strimwidth($formatLocaleNumbers($row['value'], $isDe), 0, 240, '…', 'UTF-8') : '';
+            $val = is_string($row['value'] ?? null) ? mb_strimwidth($formatLocaleNumbers($row['value'], $isDe), 0, 1000, '…', 'UTF-8') : '';
             if ($param !== '' && $val !== '') {
                 $cat = match (true) {
                     stripos($param, 'parameter') !== false => 'System',

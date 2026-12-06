@@ -317,7 +317,7 @@ export function extractProductPage(
     const td = row.querySelector("td");
     const rawValue = td ? td.innerHTML.replace(/<br\s*\/?>/gi, " · ") : "";
     const textValue = new JSDOM(`<body>${rawValue}</body>`).window.document.body.textContent ?? "";
-    const value = normalizeText(textValue, 240);
+    const value = normalizeText(textValue, 1000);
     if (label !== "" && value !== "") {
       specs.push({ label, value });
     }

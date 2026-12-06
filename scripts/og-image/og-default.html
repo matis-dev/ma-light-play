@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- Source of Resources/Public/Images/og-default.png (1200×630 share card). Re-render: node scripts/og-image/render.mjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Saira"; font-weight: 700; src: url("../../node_modules/@fontsource/saira/files/saira-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Geologica"; font-weight: 400; src: url("../../node_modules/@fontsource/geologica/files/geologica-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Reddit Mono"; font-weight: 500; src: url("../../node_modules/@fontsource/reddit-mono/files/reddit-mono-latin-500-normal.woff2") format("woff2"); }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #101419; }
+  .card { position: relative; width: 1200px; height: 630px; padding: 72px 80px; display: flex; flex-direction: column; justify-content: space-between; }
+  .art { position: absolute; right: -150px; bottom: -60px; width: 760px; opacity: 0.55; }
+  .label { position: relative; font: 500 22px/1 "Reddit Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #F5A623; }
+  .headline { position: relative; max-width: 700px; font: 700 68px/1.04 "Saira", sans-serif; color: #E0E2EA; letter-spacing: -0.01em; }
+  .footer { position: relative; display: flex; align-items: center; gap: 20px; font: 400 28px/1.2 "Geologica", sans-serif; color: #A8ABB2; }
+  .bar { width: 64px; height: 8px; background: #D91B1B; }
+  .footer strong { font-weight: 400; color: #E0E2EA; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img class="art" src="../../packages/ma_lighting_theme/Resources/Public/Images/Placeholders/console-hero.svg" alt="">
+    <p class="label">MA Lighting · Made in Germany</p>
+    <h1 class="headline">Lighting control for the world’s largest stages.</h1>
+    <p class="footer"><span class="bar"></span><span><strong>grandMA3</strong> · up to 250,000 DMX parameters</span></p>
+  </div>
+</body>
+</html>

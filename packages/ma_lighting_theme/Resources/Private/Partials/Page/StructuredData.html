@@ -1,0 +1,49 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+      xmlns:ma="http://typo3.org/ns/MaLighting/MaLightingTheme/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+<f:variable name="siteBase" value="{f:cObject(typoscriptObjectPath: 'lib.maSiteBase')}" />
+<f:variable name="address" value="{settings.address}" />
+<f:if condition="{languageIsoCode} == 'de'">
+    <f:variable name="address" value="{settings.addressDe}" />
+</f:if>
+<f:variable name="organization" value="{
+    '@type': 'Organization',
+    '@id': '{siteBase}#organization',
+    name: 'MA Lighting',
+    legalName: settings.company,
+    url: siteBase,
+    address: address,
+    telephone: settings.phoneDisplay,
+    email: settings.email,
+    contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'technical support',
+        telephone: settings.hotlineDisplay
+    }
+}" />
+<f:variable name="website" value="{
+    '@type': 'WebSite',
+    '@id': '{siteBase}#website',
+    url: '{f:uri.page(pageUid: settings.homeUid, absolute: 1)}',
+    name: 'MA Lighting',
+    inLanguage: languageIsoCode,
+    publisher: {'@id': '{siteBase}#organization'}
+}" />
+<f:if condition="{data.backend_layout} == 'pagets__product_detail'">
+    <f:then>
+        <f:variable name="graph" value="{0: organization, 1: website, 2: {
+            '@type': 'Product',
+            '@id': '{f:uri.page(absolute: 1)}#product',
+            name: '{f:if(condition: data.seo_title, then: data.seo_title, else: data.title)}',
+            description: data.description,
+            url: '{f:uri.page(absolute: 1)}',
+            brand: {'@type': 'Brand', name: 'MA Lighting'},
+            manufacturer: {'@id': '{siteBase}#organization'}
+        }}" />
+    </f:then>
+    <f:else>
+        <f:variable name="graph" value="{0: organization, 1: website}" />
+    </f:else>
+</f:if>
+<ma:jsonLd data="{'@context': 'https://schema.org', '@graph': graph}" />
+</html>

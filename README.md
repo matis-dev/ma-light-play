@@ -54,6 +54,16 @@ A bilingual **TYPO3 v13.4 LTS** site package (`packages/ma_lighting_theme/`) imp
 - **Recipient:** the demo sends to the placeholder `support@example.com`. To use a real address, open the form plugin on the *Support Request* page in the TYPO3 backend, enable *Override finisher settings*, and set the `EmailToReceiver` recipient. Never commit a real inbox.
 - **Uploads:** attachments (pdf, txt, png, jpg, xml, gzip, zip, 7z; up to 15 MB) are stored in the non-public FAL storage uid 2 at `var/form-uploads/support/`, never in `public/`. They are kept until someone deletes them.
 
+### Search and share metadata
+
+- **Site origin:** `TYPO3_SITE_BASE` (absolute, trailing slash; defaults to `http://localhost:8080/`) is the site `base` in [config.yaml](config/sites/ma-lighting/config.yaml). Canonical, hreflang, `og:url`, `/sitemap.xml`, and the `Sitemap:` line in `/robots.txt` are all built from it. Set it to the public origin on deploy.
+- **Crawl entry points:** `/robots.txt` (static route in the site config) and `/sitemap.xml` (pages + `georgringer/news` articles).
+- **Per page:** the *SEO* and *Social media* tabs of the page properties (`description`, `og_title`, `og_image`, …) override the defaults; without them the page title, description, and the share card `og-default.png` are used. JSON-LD (`Organization`, `WebSite`, `Product` on spec-sheet pages, `NewsArticle` on articles) is rendered by the `ma:jsonLd` ViewHelper.
+- **Share card:** re-render `packages/ma_lighting_theme/Resources/Public/Images/og-default.png` (1200×630) from its HTML source after editing it:
+  ```bash
+  node scripts/og-image/render.mjs
+  ```
+
 ## Quality Gates
 
 ```bash
